@@ -15,22 +15,8 @@ import type { Game, GameFilters } from "@/types";
  * - Media URLs and store links point at public Steam CDN/store pages.
  */
 
-const ABOHeader = (path: string) => `https://shared.akamai.steamstatic.com${path}?t=1522447132`;
 const KNIGHTSHeader = (path: string) => `https://shared.akamai.steamstatic.com${path}?t=1583011915`;
 const LIGHTHeader = (path: string) => `https://shared.akamai.steamstatic.com${path}?t=1789408898`;
-
-const aboScreenshots = [
-  "ss_4ca40f4ccdd517a8ecab470fd31b463bac00d239",
-  "ss_ad56ba7bab5554c2b751465f1d445a35e78850d0",
-  "ss_b60fcc6544022bbdc3bb3130b32e6b34a6be6756",
-  "ss_6320f687638ef8d8a348601e38aad0be25f82bda",
-  "ss_494330c53a7b6d68c3979443647ed4eb8be16f66",
-  "ss_40300ee460c7b149606eed57fd79d874af0202f4",
-].map((hash, index) => ({
-  id: `demo-abo-khashem-ss-${index}`,
-  path_full: ABOHeader(`/store_item_assets/steam/apps/662840/${hash}.1920x1080.jpg`),
-  path_thumbnail: ABOHeader(`/store_item_assets/steam/apps/662840/${hash}.600x338.jpg`),
-}));
 
 const knightsScreenshots = [
   "ss_2419deb2755cdf9cfaad0a0af178fabe42d81969",
@@ -59,64 +45,6 @@ const lightDudeScreenshots = lightDudeHashes.map((hash, index) => ({
 }));
 
 export const DEMO_GAMES: Game[] = [
-  {
-    id: "demo-abo-khashem",
-    slug: "demo-abo-khashem",
-    title: "Abo Khashem",
-    title_ar: "أبو خشم",
-    short_description:
-      "Start your adventure in the City of Torrid! Fight enemies in a whole new way, develop your entrepreneurial skills, explore dangerous dungeons, and discover hidden treasures in this comedic Egyptian RPG.",
-    short_description_ar:
-      "ابدأ مغامرتك في مدينة توريد! قاتل الأعداء بأسلوب جديد كليًا، وطوّر مهاراتك في التجارة، واستكشف زنازين خطيرة، واكتشف كنوزًا مخفية في لعبة تقمص أدوار مصرية كوميدية.",
-    long_description: [
-      "<p>Abo Khashem is a comedic role-playing game by Cairo-based Moving Dimensions. After waking up in the middle of nowhere with amnesia, you team up with your trusty lizard companion Shukman to piece together what happened: and uncover a massive conspiracy involving a powerful monolith.</p>",
-      "<p>Along the way you purchase properties, hire and manage staff, decorate your homes, gain influence, explore handcrafted dungeons, and customize your own fighting style with a combo builder and talent tree.</p>",
-      "<h2>Key features</h2>",
-      "<ul><li>Comedic single-player RPG with an open world</li><li>Handcrafted dungeons and unique boss fights</li><li>Custom combo builder, talent trees, and stat progression</li><li>Business simulator: buy property, hire staff, gain influence</li><li>Playable lizard companion and lively NPC dialogue</li><li>Side quests, collectibles, and mini-games</li></ul>",
-    ].join(""),
-    long_description_ar: [
-      "<p>أبو خشم لعبة تقمص أدوار كوميدية من تطوير استوديو Moving Dimensions في القاهرة. تستيقظ في مكان مجهول فاقدًا للذاكرة، فتتعاون مع رفيقك السحلية شكمان لكشف ما حدث: وفضح مؤامرة ضخمة تدور حول مسلّة غامضة ذات قوة هائلة.</p>",
-      "<p>خلال رحلتك تشتري العقارات، وتوظّف العاملين وتديرهم، وتزيّن منازلك، وتكسب النفوذ، وتستكشف زنازين مصممة يدويًا، وتصمّم أسلوب قتالك الخاص عبر نظام الكومبو وشجرة المواهب.</p>",
-      "<h2>أبرز المزايا</h2>",
-      "<ul><li>لعبة تقمص أدوار كوميدية بعالم مفتوح ولاعب واحد</li><li>زنازين مصممة يدويًا ومعارك زعماء فريدة</li><li>نظام كومبو مخصص وشجرة مواهب وتطوير للقدرات</li><li>محاكاة تجارة: اشترِ العقارات ووظّف العاملين واكسب النفوذ</li><li>رفيق سحلية قابل للعب وحوارات طريفة مع الشخصيات</li><li>مهمات جانبية ومقتنيات وألعاب مصغرة</li></ul>",
-    ].join(""),
-    steam_app_id: "662840",
-    steam_url: "https://store.steampowered.com/app/662840/Abo_Khashem/",
-    header_image: ABOHeader("/store_item_assets/steam/apps/662840/header.jpg"),
-    capsule_image: ABOHeader("/store_item_assets/steam/apps/662840/capsule_616x353.jpg"),
-    screenshots: aboScreenshots,
-    videos: [],
-    tags: ["Single-player", "Open World", "Comedy", "Story Rich", "Controller Support", "Business Sim"],
-    genres: ["Action", "Adventure", "Casual", "Indie", "RPG"],
-    release_date: "2018-02-22",
-    developer_id: "demo-developer",
-    developer_name: "Moving Dimensions",
-    publisher: "Moving Dimensions",
-    status: "approved",
-    rejection_reason: null,
-    reviewed_by: null,
-    reviewed_at: null,
-    spotlight_at: null,
-    windows_requirements: {
-      minimum: "OS: Windows XP SP2+ / Processor: SSE2 instruction set support / Memory: 3 GB RAM / Graphics: DX9 (shader model 3.0) / Storage: 4 GB available space",
-      recommended:
-        "OS: Windows 7+ / Processor: Core i7 / Memory: 4 GB RAM / Graphics: Nvidia GeForce / DirectX 11 / Storage: 4 GB available space",
-    },
-    mac_requirements: {
-      minimum: "OS: OS X 10.9+ / Processor: SSE2 instruction set support / Memory: 3 GB RAM / Storage: 4 GB available space",
-      recommended: "OS: OS X 10.11+ / Memory: 4 GB RAM / Storage: 4 GB available space",
-    },
-    linux_requirements: null,
-    is_free: false,
-    price_usd: 29.99,
-    metacritic_score: null,
-    // Sample figures for layout only: not official Steam ratings.
-    rating_count: 132,
-    average_rating: 8.4,
-    view_count: 1840,
-    created_at: "2024-06-10T12:00:00.000Z",
-    updated_at: "2024-06-10T12:00:00.000Z",
-  },
   {
     id: "demo-knights-of-light-prologue",
     slug: "demo-knights-of-light-prologue",

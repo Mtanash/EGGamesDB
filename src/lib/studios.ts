@@ -19,34 +19,16 @@ import type { Game } from "@/types";
  * that only exists in games still gets a page with a monogram fallback.
  *
  * Until migration 008 is applied the table does not exist. Everything then falls
- * back silently to game-derived studios, and the three seeded studios keep their
+ * back silently to game-derived studios, and the seeded studios keep their
  * shipped logos from public/studios.
  */
 
-// Fallback facts for the three seeded studios, mirrored from the seed INSERT in
+// Fallback facts for the seeded studios, mirrored from the seed INSERT in
 // supabase/migrations/008_studios.sql. Used only while the studios table is
 // unavailable, so the pages stay complete before the migration is applied. The
 // logo is only taken from here for game-derived studios, so an admin who clears
 // a logo in the table gets the monogram instead.
 const SEEDED_FALLBACK: Record<string, Omit<StudioEntry, "id" | "slug" | "name" | "registered" | "games">> = {
-  "moving-dimensions": {
-    name_ar: null,
-    logo_url: "/studios/moving-dimensions.png",
-    about: "Moving Dimensions is an Egyptian game studio and the developer and publisher of Abo Khashem, a comedic 3D open-world action game set in the City of Torrid. Abo Khashem was released on Steam on 22 February 2018.",
-    about_ar: "استوديو Moving Dimensions مطوّر وناشر ألعاب مصري، وهو مطوّر لعبة أبو خشم، وهي لعبة أكشن ثلاثية الأبعاد بعالم مفتوح وطابع كوميدي. صدرت اللعبة على متجر Steam في 22 فبراير 2018.",
-    founded_year: null,
-    city: null,
-    links: {
-      website_url: "https://www.abokhashem.com",
-      steam_url: null,
-      x_url: "https://twitter.com/AboKhashemGame",
-      instagram_url: null,
-      facebook_url: "https://www.facebook.com/abokhashemgame",
-      youtube_url: "https://www.youtube.com/channel/UCmksCHaupG0_dyxeGzG49Hw",
-      discord_url: null,
-      linkedin_url: null,
-    },
-  },
   "rumbling-games-studio": {
     name_ar: "استوديو رامبلنج للألعاب",
     logo_url: "/studios/rumbling-games-studio.png",
