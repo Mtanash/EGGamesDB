@@ -1,20 +1,19 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Eye, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import { CheckCircle, Eye, Pencil, Plus, Trash2, X, XCircle } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
-import { Input, Textarea } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Input";
+import { Badge } from "@/components/ui/Badge";
+import { StudioFormFields, studioFormErrors, STUDIO_LOGO_BUCKET, STUDIO_LOGO_STORAGE_MARKER, type StudioFormErrors } from "@/components/studios/StudioFormFields";
 import { StudioLogo } from "@/components/studios/StudioLogo";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { slugify } from "@/lib/utils";
 import {
   EMPTY_STUDIO_FORM,
-  STUDIO_LINK_KEYS,
-  STUDIO_LOGO_MAX_BYTES,
-  STUDIO_LOGO_MIME_TYPES,
   studioFormSchema,
   studioKey,
   studioToForm,
@@ -23,15 +22,9 @@ import {
   type StudioRow,
 } from "@/lib/validators/studio";
 
-const LOGO_BUCKET = "studio-logos";
-const LOGO_EXTENSIONS: Record<(typeof STUDIO_LOGO_MIME_TYPES)[number], string> = {
-  "image/png": "png",
-  "image/jpeg": "jpg",
-  "image/webp": "webp",
-};
-const STORAGE_MARKER = `/storage/v1/object/public/${LOGO_BUCKET}/`;
-
-type FormErrors = Partial<Record<keyof StudioFormValues, string>>;
+const LOGO_BUCKET = STUDIO_LOGO_BUCKET;
+const STORAGE_MARKER = STUDIO_LOGO_STORAGE_MARKER;
+type FormErrors = StudioFormErrors;
 type EditState = { mode: "new" } | { mode: "edit"; row: StudioRow } | null;
 
 interface StudiosAdminPanelProps {
@@ -55,6 +48,8 @@ export function StudiosAdminPanel({ initialStudios, tableMissing, initialGameCou
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const [rejecting, setRejecting] = useState<{ row: StudioRow; note: string } | null>(null);
 
   if (tableMissing) {
     return (
@@ -94,40 +89,12 @@ export function StudiosAdminPanel({ initialStudios, tableMissing, initialGameCou
     setErrors((prev) => ({ ...prev, [key]: undefined }));
   };
 
-  const handleLogoFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    if (!(STUDIO_LOGO_MIME_TYPES as readonly string[]).includes(file.type)) { toast.error(t("studios.logo_type_error")); return; }
-    if (file.size > STUDIO_LOGO_MAX_BYTES) { toast.error(t("studios.logo_size_error")); return; }
-    const slugCheck = studioFormSchema.shape.slug.safeParse(form.slug);
-    if (!slugCheck.success) { toast.error(t("studios.logo_slug_error")); return; }
-
-    const extension = LOGO_EXTENSIONS[file.type as keyof typeof LOGO_EXTENSIONS];
-    const path = `${slugCheck.data}/${Date.now()}.${extension}`;
-    setUploading(true);
-    const { error } = await supabase.storage.from(LOGO_BUCKET).upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
-    if (error) {
-      setUploading(false);
-      toast.error(t("studios.logo_upload_failed", { message: error.message }));
-      return;
-    }
-    const { data } = supabase.storage.from(LOGO_BUCKET).getPublicUrl(path);
-    setForm((prev) => ({ ...prev, logo_url: data.publicUrl }));
-    setErrors((prev) => ({ ...prev, logo_url: undefined }));
-    setUploading(false);
-  };
-
   const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!editing) return;
     const parsed = studioFormSchema.safeParse(form);
     if (!parsed.success) {
-      const next: FormErrors = {};
-      for (const issue of parsed.error.issues) {
-        const key = issue.path[0];
-        if (typeof key === "string" && !next[key as keyof StudioFormValues]) next[key as keyof StudioFormValues] = t("studios.field_invalid");
-      }
+      const next: FormErrors = studioFormErrors(parsed.error.issues, t("studios.field_invalid"));
       setErrors(next);
       toast.error(t("studios.form_invalid"));
       return;
@@ -168,6 +135,16 @@ export function StudiosAdminPanel({ initialStudios, tableMissing, initialGameCou
     closeForm();
   };
 
+  const review = async (row: StudioRow, status: "approved" | "rejected", note: string | null) => {
+    setReviewingId(row.id);
+    const { data, error } = await supabase.from("studios").update({ status, review_note: note }).eq("id", row.id).select("*").single();
+    setReviewingId(null);
+    if (error) { toast.error(error.message); return; }
+    setStudios((prev) => prev.map((item) => (item.id === row.id ? (data as StudioRow) : item)));
+    setRejecting(null);
+    toast.success(status === "approved" ? t("studios.approved_toast") : t("studios.rejected_toast"));
+  };
+
   const handleDelete = async (row: StudioRow) => {
     if (!confirm(t("studios.confirm_delete"))) return;
     setDeletingId(row.id);
@@ -179,18 +156,46 @@ export function StudiosAdminPanel({ initialStudios, tableMissing, initialGameCou
     toast.success(t("studios.deleted"));
   };
 
-  const fieldProps = (key: keyof StudioFormValues) => ({
-    id: `studio-${key}`,
-    value: form[key],
-    error: errors[key],
-    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setField(key, event.target.value),
-  });
-
   const sectionClass = "border border-eg-border bg-eg-card p-4 sm:p-5";
-  const sectionTitleClass = "mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-eg-muted";
 
   return (
     <div className="space-y-5">
+      {studios.some((row) => row.status === "pending") && (
+        <section className="border border-eg-gold/40 bg-eg-card p-4 sm:p-5">
+          <p className="text-[11px] uppercase tracking-[0.14em] text-eg-gold">{t("studios.review_label")}</p>
+          <h2 className="mt-1 font-bold text-eg-heading">{t("studios.review_title")}</h2>
+          <p className="mt-1 text-xs text-eg-muted">{t("studios.review_desc")}</p>
+          <div className="mt-4 divide-y divide-eg-border">
+            {studios.filter((row) => row.status === "pending").map((row) => (
+              <article key={row.id} className="py-3 first:pt-0">
+                <div className="flex flex-wrap items-center gap-3">
+                  <StudioLogo name={row.name} logoUrl={row.logo_url} className="h-12 w-12 shrink-0" sizes="48px" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-eg-heading">{row.name}{row.name_ar ? ` · ${row.name_ar}` : ""}</p>
+                    <p className="truncate text-xs text-eg-muted" dir="ltr">/{row.slug}{row.city ? ` · ${row.city}` : ""}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="secondary" size="sm" className="gap-1" onClick={() => openEdit(row)}><Eye size={13} aria-hidden="true" />{t("studios.inspect")}</Button>
+                    <Button variant="success" size="sm" className="gap-1" loading={reviewingId === row.id} onClick={() => review(row, "approved", null)}><CheckCircle size={13} aria-hidden="true" />{t("approve")}</Button>
+                    <Button variant="danger" size="sm" className="gap-1" onClick={() => setRejecting({ row, note: "" })}><XCircle size={13} aria-hidden="true" />{t("reject")}</Button>
+                  </div>
+                </div>
+                {row.about && <p className="mt-2 line-clamp-3 text-xs leading-5 text-eg-text-sub">{row.about}</p>}
+                {rejecting?.row.id === row.id && (
+                  <div className="mt-3 space-y-2 border border-eg-red/40 p-3">
+                    <Textarea label={t("studios.reject_note")} rows={3} maxLength={1000} value={rejecting.note} onChange={(event) => setRejecting({ row, note: event.target.value })} />
+                    <div className="flex flex-wrap gap-2">
+                      <Button variant="danger" size="sm" loading={reviewingId === row.id} onClick={() => { if (!rejecting.note.trim()) { toast.error(t("reason_required")); return; } void review(row, "rejected", rejecting.note.trim()); }}>{t("studios.reject_send")}</Button>
+                      <Button variant="ghost" size="sm" onClick={() => setRejecting(null)}>{t("studios.cancel")}</Button>
+                    </div>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className={sectionClass}>
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-eg-border pb-3">
           <div>
@@ -208,54 +213,16 @@ export function StudiosAdminPanel({ initialStudios, tableMissing, initialGameCou
               <button type="button" onClick={closeForm} className="text-eg-muted hover:text-eg-heading" aria-label={t("studios.cancel")}><X size={16} aria-hidden="true" /></button>
             </div>
 
-            <div>
-              <p className={sectionTitleClass}>{t("studios.section_identity")}</p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Input label={t("studios.fields.name")} maxLength={120} {...fieldProps("name")} />
-                <Input label={t("studios.fields.name_ar")} maxLength={120} dir="rtl" {...fieldProps("name_ar")} />
-                <div>
-                  <Input label={t("studios.fields.slug")} maxLength={80} dir="ltr" {...fieldProps("slug")} onChange={(event) => { setSlugTouched(true); setField("slug", event.target.value); }} />
-                  {!errors.slug && <p className="mt-1 text-[11px] text-eg-muted">{t("studios.slug_hint")}</p>}
-                </div>
-                <Input label={t("studios.fields.city")} maxLength={80} {...fieldProps("city")} />
-                <Input label={t("studios.fields.founded_year")} inputMode="numeric" maxLength={4} placeholder="2018" dir="ltr" {...fieldProps("founded_year")} />
-              </div>
-            </div>
-
-            <div>
-              <p className={sectionTitleClass}>{t("studios.section_logo")}</p>
-              <div className="flex flex-wrap items-start gap-4">
-                <StudioLogo name={form.name || form.slug || "?"} logoUrl={form.logo_url || null} className="h-24 w-24 shrink-0" sizes="96px" />
-                <div className="min-w-0 flex-1 space-y-2">
-                  <label className={`inline-flex h-9 cursor-pointer items-center gap-2 border border-eg-border bg-eg-surface px-3 text-[13px] text-eg-text transition-colors hover:border-eg-border-strong ${uploading ? "opacity-60" : ""}`}>
-                    <Upload size={14} aria-hidden="true" />
-                    {uploading ? t("studios.uploading") : t("studios.upload_logo")}
-                    <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={uploading} onChange={handleLogoFile} />
-                  </label>
-                  <p className="text-[11px] text-eg-muted">{t("studios.logo_hint")}</p>
-                  <Input label={t("studios.fields.logo_url")} dir="ltr" placeholder="https://… or /studios/slug.png" {...fieldProps("logo_url")} />
-                  {form.logo_url && <button type="button" onClick={() => setField("logo_url", "")} className="text-xs text-red-400 hover:text-red-300">{t("studios.remove_logo")}</button>}
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <p className={sectionTitleClass}>{t("studios.section_about")}</p>
-              <div className="grid gap-3 lg:grid-cols-2">
-                <Textarea label={t("studios.fields.about")} rows={5} maxLength={3000} {...fieldProps("about")} />
-                <Textarea label={t("studios.fields.about_ar")} rows={5} maxLength={3000} dir="rtl" {...fieldProps("about_ar")} />
-              </div>
-            </div>
-
-            <div>
-              <p className={sectionTitleClass}>{t("studios.section_links")}</p>
-              <p className="mb-3 text-[11px] text-eg-muted">{t("studios.https_hint")}</p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {STUDIO_LINK_KEYS.map((key) => (
-                  <Input key={key} label={t(`studios.fields.${key}`)} type="url" inputMode="url" dir="ltr" placeholder="https://" {...fieldProps(key)} />
-                ))}
-              </div>
-            </div>
+            <StudioFormFields
+              form={form}
+              errors={errors}
+              setField={setField}
+              logoFolder={studioFormSchema.shape.slug.safeParse(form.slug).success ? form.slug : null}
+              onUploadingChange={setUploading}
+              slugMode="edit"
+              onSlugEdit={(value) => { setSlugTouched(true); setField("slug", value); }}
+              allowLogoUrl
+            />
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button type="button" variant="ghost" onClick={closeForm}>{t("studios.cancel")}</Button>
@@ -272,7 +239,7 @@ export function StudiosAdminPanel({ initialStudios, tableMissing, initialGameCou
               <div key={row.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0">
                 <StudioLogo name={row.name} logoUrl={row.logo_url} className="h-12 w-12 shrink-0" sizes="48px" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-eg-heading">{locale === "ar" && row.name_ar ? row.name_ar : row.name}</p>
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-eg-heading"><span className="truncate">{locale === "ar" && row.name_ar ? row.name_ar : row.name}</span>{row.status && row.status !== "approved" && <Badge variant={row.status === "pending" ? "gold" : "red"}>{t(`studios.status.${row.status}`)}</Badge>}{row.owner_id && <Badge variant="outline">{t("studios.owned")}</Badge>}</p>
                   <p className="truncate text-xs text-eg-muted" dir="ltr">/{row.slug} · {t("studios.games_count", { count })}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">

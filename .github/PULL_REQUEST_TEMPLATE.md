@@ -1,19 +1,25 @@
-## Description
-<!-- What does this PR do? -->
+## What does this change?
+<!-- One or two sentences. Link the issue: Closes #123 -->
 
-## Type of Change
+## Type
 - [ ] Bug fix
 - [ ] New feature
-- [ ] UI improvement
-- [ ] Documentation
-- [ ] Refactor
+- [ ] UI / design
+- [ ] Translation
+- [ ] Docs
+- [ ] Database migration
 
 ## Checklist
-- [ ] TypeScript compiles without errors (`npx tsc --noEmit`)
-- [ ] Build succeeds (`npm run build`)
-- [ ] Lint passes (`npm run lint`)
-- [ ] No breaking changes to existing API/DB schema
-- [ ] Tested on mobile and desktop
+- [ ] `npm run lint`, `npx tsc --noEmit` and `npm run build` pass
+- [ ] New text is in both `en.json` and `ar.json`
+- [ ] Tested in English and Arabic, on mobile and desktop
+- [ ] No secrets, `.env` files or real user data in this PR
 
-## Screenshots (if UI change)
-<!-- Add screenshots here -->
+### If this adds a migration
+- [ ] It's a new numbered file (existing migrations untouched)
+- [ ] New tables enable Row Level Security, with policies in the same file
+- [ ] Safe to run twice
+- [ ] Explained below: what it changes and who can read or write the data
+
+## Screenshots
+<!-- For UI changes: before and after -->

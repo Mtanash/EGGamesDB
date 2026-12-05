@@ -1,220 +1,94 @@
-# 🎮 EGGameDB — Egyptian Games on Steam
+<div align="center">
 
-> The ultimate open-source database for Egyptian-made games on Steam. A mix between Wikipedia, Steam, and IGDB — built specifically for Egyptian game developers and players.
+<img src="public/icon-192.png" width="88" height="88" alt="EGGameDB logo">
 
-[![CI](https://github.com/eggamedb/eggamedb/actions/workflows/ci.yml/badge.svg)](https://github.com/eggamedb/eggamedb/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-[![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)](https://typescriptlang.org)
+# EGGameDB
 
----
+**The open database of games made in Egypt.**
 
-## ✨ Features
+Discover Egyptian games on Steam, follow the studios that make them, and help the scene get seen.
+English and Arabic, with full right-to-left support.
 
-- 🌍 **Bilingual** — Arabic and English with full RTL support
-- 🎨 **Gaming-First UI** — CRT effects, particle fields, pixel art, glitch animations
-- 🔍 **Full-text search** — PostgreSQL-powered search with fuzzy matching
-- 🎮 **Steam Integration** — Auto-import game data from Steam by App ID or URL
-- 🛡️ **Role-Based Access** — User → Contributor → Admin → Super Admin
-- 📋 **Moderation Queue** — All submissions reviewed before publishing
-- 📱 **Responsive** — Mobile-first, works on all screen sizes
-- ⚡ **Fast** — Static generation where possible, ISR for game pages
-- 🔒 **Secure** — Row-Level Security on every table
+[**eggamedb.com**](https://www.eggamedb.com) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/Zeyad97/EGGamesDB/issues/new/choose) · [Security](SECURITY.md)
+
+[![CI](https://github.com/Zeyad97/EGGamesDB/actions/workflows/ci.yml/badge.svg)](https://github.com/Zeyad97/EGGamesDB/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-d6b15a.svg)](LICENSE)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ecf8e)
+
+</div>
 
 ---
 
-## 🏗️ Architecture
+## What it does
 
-```
-src/
-├── app/
-│   ├── [locale]/               # i18n routing (en/ar)
-│   │   ├── (public)/           # Public pages (no auth required)
-│   │   │   ├── page.tsx        # Home
-│   │   │   ├── games/          # Game listing & detail
-│   │   │   ├── developers/     # Developer profiles
-│   │   │   ├── about/
-│   │   │   ├── contact/
-│   │   │   ├── privacy/
-│   │   │   └── terms/
-│   │   ├── (auth)/             # Auth pages
-│   │   │   ├── login/
-│   │   │   ├── register/
-│   │   │   └── verify-email/
-│   │   ├── (protected)/        # Auth-required pages
-│   │   │   ├── submit/         # Game submission form
-│   │   │   └── profile/
-│   │   └── (admin)/            # Admin-only pages
-│   │       └── admin/
-│   └── api/                    # API routes
-│       ├── steam/              # Steam data fetcher
-│       └── games/              # Game CRUD
-├── components/
-│   ├── ui/                     # Design system (Button, Input, Card, Modal…)
-│   ├── layout/                 # Navbar, Footer
-│   ├── games/                  # GameCard, GameDetail, Screenshots, Filters…
-│   ├── home/                   # Hero, Stats, FeaturedGames…
-│   ├── auth/                   # AuthProvider, ProfileClient
-│   ├── admin/                  # AdminDashboard
-│   └── effects/                # CRT, Particles, Pixel art
-├── lib/
-│   ├── supabase/               # client.ts, server.ts, admin.ts
-│   ├── steam/                  # Steam API integration
-│   ├── utils/                  # cn, slugify, formatDate…
-│   └── validators/             # Zod schemas
-├── store/                      # Zustand (auth, ui)
-├── types/                      # TypeScript interfaces
-└── i18n/                       # next-intl routing + messages
-supabase/
-└── migrations/
-    ├── 001_initial_schema.sql  # Tables, indexes, triggers
-    ├── 002_rls_policies.sql    # Row Level Security
-    ├── 003_functions.sql       # SQL functions
-    └── 004_seed_data.sql       # Dev seed helpers
-```
+| For players | For studios | For admins |
+|---|---|---|
+| Browse and search Egyptian games | Sign up as a studio and add games right away | Review every game before it goes live |
+| Rate games and keep a wishlist | Build a studio page for the Developers page | Approve or reject studio pages, with a note |
+| Read about every studio | Import game details straight from Steam | Handle reports, ratings and messages |
 
----
+**Nothing goes public without an admin.** New games and new studio pages wait in the admin panel until they are approved.
 
-## 🚀 Quick Start
+## Tech stack
 
-### Prerequisites
-- Node.js 20+
-- A [Supabase](https://supabase.com) project (free tier works)
-- A [Steam Web API key](https://steamcommunity.com/dev/apikey) (optional, for enriched data)
+- **[Next.js 16](https://nextjs.org)** (App Router) with React 19 and TypeScript
+- **[Supabase](https://supabase.com)**: Postgres, auth and storage, protected by Row Level Security
+- **[next-intl](https://next-intl.dev)** for English and Arabic routes (`/en/...`, `/ar/...`)
+- **Tailwind CSS 4**, Framer Motion and Zustand
+- Hosted on **Vercel**
 
-### 1. Clone & Install
+## Run it locally in 2 minutes
+
+You need **Node.js 20.9 or newer**.
 
 ```bash
-git clone https://github.com/eggamedb/eggamedb.git
-cd eggamedb
+git clone https://github.com/Zeyad97/EGGamesDB.git
+cd EGGamesDB
 npm install
-```
-
-### 2. Configure Environment
-
-```bash
 cp .env.example .env.local
-```
-
-Fill in your values:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-STEAM_API_KEY=your_steam_api_key   # optional
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-### 3. Set Up Database
-
-In your Supabase project, run the migrations in order:
-
-```
-supabase/migrations/001_initial_schema.sql
-supabase/migrations/002_rls_policies.sql
-supabase/migrations/003_functions.sql
-```
-
-Or use the Supabase CLI:
-```bash
-npx supabase db push
-```
-
-### 4. Make Yourself Super Admin
-
-After creating your account on the platform, run in Supabase SQL editor:
-
-```sql
-UPDATE profiles SET role = 'super_admin' WHERE username = 'your_username';
-```
-
-### 5. Run Development Server
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:3000/en](http://localhost:3000/en)
+Open <http://localhost:3000>. With no database connected, the site runs in **demo mode** with sample games, which is enough for most UI work.
 
----
+Need sign-in, submissions or the admin panel? Create your own free Supabase project and follow [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md). You never need access to the production database.
 
-## 🎮 User Roles
+## Contributing
 
-| Role | Permissions |
-|------|-------------|
-| **User** | Browse games, write reviews, report content |
-| **Contributor** | + Submit game listings for review |
-| **Admin** | + Approve/reject submissions, manage reports |
-| **Super Admin** | + Promote users, full platform control |
+Contributions are welcome: bug fixes, UI polish, Arabic translations, accessibility, performance and new features.
 
----
+1. Read **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+2. Fork the repo, make your change on a branch, and open a pull request.
+3. CI runs lint, type checks and a build. A maintainer reviews it.
+4. Once merged, it ships to [eggamedb.com](https://www.eggamedb.com) and you join the Hall of Fame on the About page.
 
-## 🔌 Steam Integration
+Looking for a place to start? See issues labelled [`good first issue`](https://github.com/Zeyad97/EGGamesDB/labels/good%20first%20issue).
 
-When a contributor submits a game, they can enter a Steam App ID (e.g. `1234567`) or a Steam Store URL. The platform automatically fetches:
+## Project layout
 
-- Title, descriptions, header & capsule images
-- Screenshots, trailers/videos
-- Genres, categories/tags
-- Release date, developer, publisher
-- System requirements
-- Pricing information
-- Metacritic score
-
-The contributor can then edit or complete any missing data before submitting for review.
-
----
-
-## 🛡️ Security
-
-- **RLS** on every table — users can only access data they're authorized to see
-- **Auth** handled by Supabase Auth (JWT-based)
-- **Input validation** with Zod on both client and server
-- **Rate limiting** on Steam API endpoint (10 req/min per IP)
-- **Security headers** (X-Frame-Options, CSP-ready, XSS Protection)
-- **Service role key** never exposed to client
-
----
-
-## 🌐 Deployment (Vercel)
-
-1. Push your repo to GitHub
-2. Import project in [Vercel](https://vercel.com)
-3. Add environment variables
-4. Deploy!
-
-**Required Vercel env vars:**
 ```
-NEXT_PUBLIC_SUPABASE_URL
-NEXT_PUBLIC_SUPABASE_ANON_KEY
-SUPABASE_SERVICE_ROLE_KEY
-NEXT_PUBLIC_APP_URL
+src/
+  app/[locale]/        Pages, grouped by access: (public) (auth) (protected) (admin)
+  app/api/             Server routes: games, Steam import, search, auth callback
+  components/          UI, split by area: games, studios, profile, admin, layout
+  i18n/messages/       en.json and ar.json; every text lives here
+  lib/                 Supabase clients, validators, security helpers, Steam
+supabase/
+  migrations/          Database schema, numbered, applied in order
+  templates/           Auth email templates
+  tests/               SQL checks for the security rules
+docs/                  Self-hosting, maintainer guide, architecture notes
 ```
 
----
+## Security
 
-## 🤝 Contributing
+Found a vulnerability? Please **don't** open a public issue. See [SECURITY.md](SECURITY.md).
 
-1. Fork the repo
-2. Create a branch: `git checkout -b feat/your-feature`
-3. Make your changes
-4. Ensure TypeScript compiles: `npx tsc --noEmit`
-5. Ensure build passes: `npm run build`
-6. Open a Pull Request
+## License
 
-See [PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) for the checklist.
+[MIT](LICENSE). Game names, art and trademarks belong to their studios.
 
----
-
-## 📜 License
-
-MIT — see [LICENSE](./LICENSE)
-
----
-
-## 🙏 Acknowledgments
-
-Built with love for the Egyptian gaming community. Special thanks to all Egyptian game developers who are putting Egypt on the global gaming map.
-
-**Made with ♥ in Egypt 🇪🇬**
+<div align="center">
+<sub>Made in Egypt 🇪🇬 by <a href="https://zyaddev.com">ZYAD</a> and contributors.</sub>
+</div>

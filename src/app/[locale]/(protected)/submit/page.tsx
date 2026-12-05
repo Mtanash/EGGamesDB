@@ -22,10 +22,14 @@ export default async function SubmitPage({ params }: SubmitPageProps) {
     ? await supabase.from("profiles").select("role").eq("id", user.id).single()
     : { data: null };
   const canSubmit = !!profile && ["contributor", "admin", "super_admin"].includes(profile.role);
+  // Before migration 016 there is no owner_id column; the query then just returns nothing.
+  const { data: ownStudio } = canSubmit && user
+    ? await supabase.from("studios").select("name").eq("owner_id", user.id).maybeSingle()
+    : { data: null };
   return (
     <div className="min-h-screen">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-        {canSubmit ? <GameSubmissionForm locale={locale} /> : (
+        {canSubmit ? <GameSubmissionForm locale={locale} defaultDeveloperName={ownStudio?.name ?? undefined} /> : (
           <section className="border border-eg-border bg-eg-card p-6">
             <h1 className="text-2xl font-black text-eg-heading">{t("developer_only")}</h1>
             <p className="mt-2 text-eg-text-sub">{t("studio_only_desc")}</p>

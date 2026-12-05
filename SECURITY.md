@@ -1,34 +1,35 @@
-# Security
+# Security Policy
 
-## Reporting
+## Reporting a vulnerability
 
-Please do not disclose vulnerabilities in public issues. Email the maintainers at `security@eggamedb.com` with reproduction steps, impact, and affected versions. Do not include real user data or credentials. The maintainers should acknowledge reports within five business days and coordinate a fix and disclosure date with the reporter. If this address is not monitored, use GitHub's private vulnerability reporting for this repository.
+**Please don't open a public issue for security problems.**
 
-## Risk register
+Report it privately through GitHub: go to the [Security tab](https://github.com/Zeyad97/EGGamesDB/security) and click **Report a vulnerability**. Include:
 
-| Finding | Severity | Status | Location / notes |
-|---|---|---|---|
-| Profile role and developer-status escalation | Critical | Mitigated, pending migration | `supabase/migrations/007_security_hardening.sql`; apply before relying on these protections. |
-| Game moderation and forged ownership/metrics | Critical | Mitigated, pending migration | `supabase/migrations/007_security_hardening.sql`; developer deletion is limited to draft/rejected games. Owner resubmission (`draft↔pending`, `rejected→pending`, clearing `rejection_reason` only on resubmit) is enforced by `protect_game_fields` + `games_own_update`, and served by `PATCH /api/games/[id]` (owner/admin, 10/min, zod + sanitized). |
-| Stored HTML injection in game descriptions | Critical | Fixed in application | `src/lib/security/sanitize-html.ts`; sanitized on game submission and render. Steam `detailed_description` is sanitized in `steamDataToGameFields`; `fetchSteamGameData` only fetches `https://store.steampowered.com/api/appdetails` for numeric app ids. |
-| Vulnerable dependencies | Critical/high | Mitigated | Next and eslint-config-next at 16.4.2; direct `sharp@0.34.5` dependency removed (nothing in `src/` imports it; Next bundles sharp 0.35.5). `npm audit --omit=dev --audit-level=high` exits 0. |
-| Public storage abuse | High | Mitigated, pending migration | Migration restricts upload roles, path, MIME types and size; check object ownership semantics after applying. |
-| SECURITY DEFINER search path and function exposure | High | Mitigated, pending migration | `007_security_hardening.sql`; `get_user_role`/`is_admin_or_above` are explicitly granted to `anon` + `authenticated` so anon reads under `games_public_read_approved` (002) cannot fail with "permission denied for function". Anonymous view counting moved to `increment_view_count_server` (service-role only, approved games only). |
-| Anonymous view-count bypass | High | Mitigated, pending migration | `increment_view_count` returns early for anon; the game page now counts logged-out views via `increment_view_count_server` through `createAdminClient()`, gated by `enforceRateLimit(headers, "view:"+id, 1, 900)`, fire-and-forget and never blocking render; demo games skipped. |
-| Missing browser security headers | High | Mitigated | CSP is static and currently permits inline scripts for framework/JSON-LD compatibility; replace with nonce CSP after validating all route rendering. |
-| Distributed API abuse | High | Mitigated | Upstash REST limiter for Steam/search/games submit/update and per-game view counting, with in-memory fail-open fallback; `EXPIRE … NX` keeps the original window, and client IP prefers `x-vercel-forwarded-for`, then `x-real-ip`, then the first `x-forwarded-for` hop. `enforceRateLimit` accepts a `Request` or `Headers`. |
-| Admin user deletion left orphaned auth identity | Medium | Fixed in application | Super-admin-only `DELETE /api/admin/users/[id]`; database migration still needs application. |
-| Origin/CSRF and input validation | Medium | Partially mitigated | Game POST, game PATCH (`/api/games/[id]`), and admin delete enforce same-origin/allowlisted Origin; PATCH accepts only `draft`/`pending` status and never `developer_id`/`reviewed_*`/`spotlight_at`/counters/`rejection_reason` from the body. Review remaining mutation routes as added. |
-| User-generated content spam | Medium | Mitigated, pending migration | Insert rate triggers and contact field length checks are in migration. |
-| Mass account creation from one network | Medium | Mitigated, pending migration | `supabase/migrations/011_signup_ip_limit.sql` and the Before User Created hook in `supabase/hooks/README.md`: at most 2 accounts per IPv4 address or IPv6 /64, stored as one-way hashes only. Only accounts that were created hold a slot until deleted; a mistyped or abandoned sign-up holds one for 1 hour, then is released. A deterrent, not a guarantee: shared networks can be blocked and VPNs can bypass it. |
-| Secrets / session / server route access | Medium | Reviewed | `.env*` is ignored; server pages for admin/dashboard/profile perform server-side authentication. Re-audit history before any secret exposure. |
+- what the problem is and where (page, API route, table or policy),
+- steps to reproduce it,
+- what an attacker could do with it.
 
-## Future-proofing checklist
+Use your own test accounts. Don't access, change or download other people's data, and don't run load or spam tests against eggamedb.com.
 
-- Dependabot is configured weekly for npm and GitHub Actions in `.github/dependabot.yml`.
-- CI runs `npm audit --omit=dev --audit-level=high`, lint, type-check, and build.
-- Enable GitHub secret scanning and push protection; rotate any credential ever committed.
-- Enable Supabase leaked-password protection and require MFA for all administrator accounts in the Supabase dashboard.
-- Every new Supabase table must enable RLS and include explicit least-privilege policies in the same migration; test anon, authenticated, contributor, admin, and super-admin access.
-- Review CSP reports and remove unnecessary external origins and inline-script allowances.
-- Apply migrations in a staging project and execute `supabase/tests/security_check.sql` with disposable test accounts before production rollout.
+You'll get a reply within about a week. Once a fix is live, we're happy to credit you unless you'd rather stay anonymous.
+
+## Scope
+
+In scope: the code in this repository and the live site at `eggamedb.com`.
+
+Out of scope: Supabase, Vercel and Steam themselves (report those to the vendor), social engineering, and reports from automated scanners without a working proof.
+
+## How the project is protected
+
+For contributors, so new code follows the same model:
+
+- **Row Level Security on every table.** The browser only ever holds the public anon key. What a visitor, player, studio or admin can read and write is decided by Postgres policies in `supabase/migrations/`, not by the UI.
+- **Triggers guard sensitive fields.** Users can't change their own role, approve their own game or studio page, or edit counters such as views and ratings (`protect_profile_security_fields`, `protect_game_fields`, `protect_studio_fields`).
+- **Moderation before publishing.** New games and studio pages stay private until an admin approves them.
+- **Server-only secrets.** `SUPABASE_SERVICE_ROLE_KEY` is used only in server code (`src/lib/supabase/admin.ts`) and lives in the hosting provider's environment settings, never in the repository.
+- **Input handling.** Inputs are validated with zod, game descriptions are sanitized HTML, state-changing API routes check the request origin and are rate limited.
+- **Sign-up abuse.** A Supabase hook limits accounts per network (`supabase/migrations/011_signup_ip_limit.sql`).
+- **Supply chain.** Dependabot opens weekly update PRs, and CI fails on high-severity `npm audit` findings.
+
+`supabase/tests/*.sql` contains checks for these rules. Run them against a test project, never production.

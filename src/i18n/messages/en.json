@@ -52,7 +52,14 @@
     "search_no_results": "No games found",
     "discover": "Discover",
     "account": "Account",
-    "footer_description": "A living index of games made in Egypt: built to help players discover new worlds and help local studios be seen."
+    "footer_description": "A living index of games made in Egypt: built to help players discover new worlds and help local studios be seen.",
+    "role_player": "Player",
+    "roles": {
+      "user": "Studio",
+      "contributor": "Studio",
+      "admin": "Admin",
+      "super_admin": "Super admin"
+    }
   },
   "home": {
     "hero_title": "Egyptian Games",
@@ -418,7 +425,22 @@
       "form_invalid": "Some fields need attention.",
       "duplicate_slug": "A studio with this slug already exists.",
       "cancel": "Cancel",
-      "monogram": "No logo: the initials are shown"
+      "monogram": "No logo: the initials are shown",
+      "slug_locked_hint": "The page address can't be changed after it is created.",
+      "approved_toast": "Studio approved. It now shows on the Developers page.",
+      "rejected_toast": "Studio rejected. The studio can see your note.",
+      "review_label": "Needs review",
+      "review_title": "Studio pages waiting for review",
+      "review_desc": "Studio accounts sent these pages. Approve to show them on the Developers page, or reject with a note telling them what to fix.",
+      "inspect": "Inspect",
+      "reject_note": "What should the studio fix?",
+      "reject_send": "Send rejection",
+      "status": {
+        "pending": "Waiting for review",
+        "rejected": "Rejected",
+        "approved": "Live"
+      },
+      "owned": "Studio account"
     },
     "recent_pending": "Recent pending games",
     "recent_users": "Recent users",
@@ -551,7 +573,8 @@
     "tabs_label": "Profile sections",
     "tabs": {
       "games": "My games ({count})",
-      "settings": "Settings"
+      "settings": "Settings",
+      "studio_page": "Studio page"
     },
     "metrics": {
       "total": "Submissions",
@@ -922,5 +945,21 @@
     "english": "English",
     "menu": "Menu",
     "made_in_egypt": "Made in Egypt"
+  },
+  "studio_page": {
+    "label": "Developers page",
+    "title": "Your studio page",
+    "desc": "This is the page people see on the Developers page. Fill it in and send it for review. An admin approves it before it goes public.",
+    "unavailable": "Studio pages are not enabled yet. Ask the site admin to run database migration 016.",
+    "status_pending": "Waiting for admin review. It is not public yet.",
+    "status_approved": "Live on the Developers page.",
+    "status_rejected": "Not approved. Fix the points below and save to send it again.",
+    "view_page": "View page",
+    "review_hint": "Changing the studio name sends the page back for review. Other changes go live right away.",
+    "save": "Save changes",
+    "submit": "Send for review",
+    "saved_pending": "Saved. An admin will review your studio page.",
+    "saved_live": "Saved. Your changes are live.",
+    "duplicate_name": "Another studio already uses this name."
   }
 }

@@ -4,6 +4,7 @@ import { ProfileClient } from "@/components/auth/ProfileClient";
 import { PlayerProfileClient, type PlayerReview, type WishlistItem } from "@/components/profile/PlayerProfileClient";
 import { hasAccountTypeColumn, isSchemaMissingError, resolveAccountType } from "@/lib/account";
 import type { Game } from "@/types";
+import type { StudioRow } from "@/lib/validators/studio";
 
 interface ProfilePageProps {
   params: Promise<{ locale: string }>;
@@ -56,8 +57,17 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
       .eq("developer_id", user.id)
       .order("created_at", { ascending: false });
 
+    // Migration 016 adds owner_id to studios; before it the query errors and the tab explains why.
+    const { data: ownStudio, error: studioError } = await supabase
+      .from("studios")
+      .select("*")
+      .eq("owner_id", user.id)
+      .maybeSingle();
+
     return (
       <ProfileClient
+        studio={(ownStudio as StudioRow | null) ?? null}
+        studioPageAvailable={!studioError}
         profile={profile}
         games={myGames ?? []}
         wishlist={wishlist}

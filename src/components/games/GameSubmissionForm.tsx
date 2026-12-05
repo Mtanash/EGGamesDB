@@ -16,6 +16,8 @@ import Image from "next/image";
 import type { Screenshot } from "@/types";
 
 interface GameSubmissionFormProps {
+  /** Prefills "Developer name" with the account's studio name so the game links to its studio page. */
+  defaultDeveloperName?: string;
   locale: string;
   initialData?: Partial<GameSubmissionInput> & { header_image?: string; capsule_image?: string; screenshots?: Screenshot[] };
   gameId?: string;
@@ -23,7 +25,7 @@ interface GameSubmissionFormProps {
 
 const GENRES = ["Action", "Adventure", "RPG", "Strategy", "Puzzle", "Horror", "Simulation", "Sports", "Indie", "Casual", "Platformer", "Racing", "Fighting", "Educational"];
 
-export function GameSubmissionForm({ locale, initialData, gameId }: GameSubmissionFormProps) {
+export function GameSubmissionForm({ locale, initialData, gameId, defaultDeveloperName }: GameSubmissionFormProps) {
   const t = useTranslations("submission");
   const router = useRouter();
   const [steamInput, setSteamInput] = useState("");
@@ -41,7 +43,7 @@ export function GameSubmissionForm({ locale, initialData, gameId }: GameSubmissi
       short_description: initialData?.short_description ?? "", short_description_ar: initialData?.short_description_ar ?? "",
       long_description: initialData?.long_description ?? "", long_description_ar: initialData?.long_description_ar ?? "",
       steam_app_id: initialData?.steam_app_id ?? "", steam_url: initialData?.steam_url ?? "",
-      tags: initialData?.tags ?? [], genres: initialData?.genres ?? [], developer_name: initialData?.developer_name ?? "",
+      tags: initialData?.tags ?? [], genres: initialData?.genres ?? [], developer_name: initialData?.developer_name ?? defaultDeveloperName ?? "",
       publisher: initialData?.publisher ?? "", release_date: initialData?.release_date ?? "",
       is_free: initialData?.is_free ?? false, price_usd: initialData?.price_usd ?? undefined,
     },

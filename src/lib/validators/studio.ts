@@ -26,6 +26,11 @@ export interface StudioRow extends StudioLinks {
   about_ar: string | null;
   founded_year: number | null;
   city: string | null;
+  /** Migration 016: the studio account that owns this page (null for admin-made rows). */
+  owner_id?: string | null;
+  /** Migration 016: only approved rows are public. Missing before 016 = approved. */
+  status?: "pending" | "approved" | "rejected";
+  review_note?: string | null;
   created_at: string;
   updated_at: string;
 }

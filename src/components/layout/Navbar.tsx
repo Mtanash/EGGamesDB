@@ -202,7 +202,7 @@ export function Navbar({ locale }: { locale: string }) {
                       {profile.display_name || profile.username}
                     </p>
                     <p className="mt-0.5 text-[11px] text-eg-muted">
-                      {profile.role.replace("_", " ")}
+                      {profile.role === "user" && profile.account_type !== "studio" ? t("role_player") : t(`roles.${profile.role}`)}
                     </p>
                   </div>
                   {accountLinks.map(({ href, label, icon: Icon }) => (
