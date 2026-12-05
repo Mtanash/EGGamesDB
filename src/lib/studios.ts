@@ -47,24 +47,6 @@ const SEEDED_FALLBACK: Record<string, Omit<StudioEntry, "id" | "slug" | "name" |
       linkedin_url: null,
     },
   },
-  "dergham-games": {
-    name_ar: null,
-    logo_url: "/studios/dergham-games.png",
-    about: "Dergham Games is a game studio developing Light Dude, a skill-based action game in which the level hides as the player moves. A playable demo is available on Steam, and the full release is listed for Q4 2026.",
-    about_ar: "ديرغام جيمز استوديو ألعاب يطوّر لعبة Light Dude، وهي لعبة أكشن تعتمد على المهارة، يختفي فيها المستوى كلما تحرك اللاعب. النسخة التجريبية متوفرة على متجر Steam، والإصدار الكامل معلن للربع الرابع من 2026.",
-    founded_year: null,
-    city: null,
-    links: {
-      website_url: null,
-      steam_url: "https://store.steampowered.com/developer/DerghamGames/",
-      x_url: null,
-      instagram_url: null,
-      facebook_url: null,
-      youtube_url: null,
-      discord_url: "https://discord.gg/GKMBQh4935",
-      linkedin_url: null,
-    },
-  },
 };
 
 export interface StudioEntry {

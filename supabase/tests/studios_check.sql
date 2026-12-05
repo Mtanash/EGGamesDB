@@ -11,7 +11,7 @@ SELECT tablename, rowsecurity FROM pg_tables WHERE schemaname = 'public' AND tab
 SELECT policyname, cmd, roles, qual, with_check
 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'studios' ORDER BY policyname;
 
--- 3. Seeded studios. Expected: 2 rows (rumbling-games-studio, dergham-games); moving-dimensions removed in 013.
+-- 3. Seeded studios. Expected: 1 row (rumbling-games-studio); moving-dimensions removed in 013, dergham-games in 014.
 SELECT slug, name, name_ar, logo_url, website_url, steam_url, x_url, facebook_url, instagram_url, youtube_url, discord_url
 FROM public.studios ORDER BY slug;
 

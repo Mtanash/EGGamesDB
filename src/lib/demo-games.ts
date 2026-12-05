@@ -16,7 +16,6 @@ import type { Game, GameFilters } from "@/types";
  */
 
 const KNIGHTSHeader = (path: string) => `https://shared.akamai.steamstatic.com${path}?t=1583011915`;
-const LIGHTHeader = (path: string) => `https://shared.akamai.steamstatic.com${path}?t=1789408898`;
 
 const knightsScreenshots = [
   "ss_2419deb2755cdf9cfaad0a0af178fabe42d81969",
@@ -28,20 +27,6 @@ const knightsScreenshots = [
   id: `demo-knights-of-light-ss-${index}`,
   path_full: KNIGHTSHeader(`/store_item_assets/steam/apps/1159700/${hash}.1920x1080.jpg`),
   path_thumbnail: KNIGHTSHeader(`/store_item_assets/steam/apps/1159700/${hash}.600x338.jpg`),
-}));
-
-const lightDudeHashes = [
-  "bd1a88387674c80eedc5fd7a5234ac1065f28fee",
-  "fd59349702aecf2c738f6f4ae4103eb7c274e524",
-  "24f6edaa59e0f18457a0b99d7994a3bd7fe5d35a",
-  "a85b17ca7dd974708950904a21415a637cf9202c",
-  "0246cc85d139818f8443149caa6fce7495d210c9",
-  "07c7f2641f6c9049161221eff51717a49f38be91",
-];
-const lightDudeScreenshots = lightDudeHashes.map((hash, index) => ({
-  id: `demo-light-dude-ss-${index}`,
-  path_full: LIGHTHeader(`/store_item_assets/steam/apps/3055110/${hash}/ss_${hash}.1920x1080.jpg`),
-  path_thumbnail: LIGHTHeader(`/store_item_assets/steam/apps/3055110/${hash}/ss_${hash}.600x338.jpg`),
 }));
 
 export const DEMO_GAMES: Game[] = [
@@ -98,64 +83,6 @@ export const DEMO_GAMES: Game[] = [
     view_count: 1275,
     created_at: "2024-06-11T12:00:00.000Z",
     updated_at: "2024-06-11T12:00:00.000Z",
-  },
-  {
-    id: "demo-light-dude",
-    slug: "demo-light-dude",
-    title: "Light Dude",
-    title_ar: "لايت دود",
-    short_description:
-      "The level hides when you move in this skill-based action game. Scan the level, step into the dark, dodge deadly threats, and defeat brutal bosses to reclaim the stolen sun. Demo out now!",
-    short_description_ar:
-      "يختفي المستوى عندما تتحرك في لعبة الأكشن المبنية على المهارة. امسح المرحلة بعينيك ثم ادخل الظلام، وتفادَ الأخطار القاتلة، واهزم الزعماء لاستعادة الشمس المسروقة. الديمو متاح الآن!",
-    long_description: [
-      "<p>Light Dude by Dergham Games is a skill-based action game with a twist: the moment you move, your vision shrinks and the level hides. Only your memory and reflexes can carry you through the dark.</p>",
-      "<p>You carry a limited number of lights per level: move and stop too often and you will run out, left in total darkness. Spend crystals wisely, outmaneuver shadowy enemies, topple brutal bosses, and face Dr. Fog himself to reclaim the stolen sun. Customizable difficulty and a first-person mode make every run your own.</p>",
-      "<h2>Key features</h2>",
-      "<ul><li>Memory-driven action: the level hides when you move</li><li>Limited lights per level: every step counts</li><li>Unique crystal and gem challenges with hidden treasures</li><li>Brutal bosses and the villainous Dr. Fog</li><li>Customizable difficulty and first-person mode</li><li>Free demo available on Steam</li></ul>",
-    ].join(""),
-    long_description_ar: [
-      "<p>لايت دود من تطوير Dergham Games لعبة أكشن مبنية على المهارة بفكرة مختلفة: لحظة تحركك يتقلص مدى رؤيتك ويختفي المستوى، ولا يبقى لك سوى ذاكرتك وسرعة بديهتك لتعبر الظلام.</p>",
-      "<p>تحمل عددًا محدودًا من الأضواء في كل مرحلة: إن تحركت وتوقفت كثيرًا نفدت أضواؤك وبقيت في ظلام دامس. أنفق البلورات بحكمة، وراوغ أعداء الظل، واقهر الزعماء، وواجه دكتور فوغ نفسه لاستعادة الشمس المسروقة. مع صعوبة قابلة للتخصيص ووضع منظور أول، كل جولة بتجربة مختلفة.</p>",
-      "<h2>أبرز المزايا</h2>",
-      "<ul><li>أكشن يعتمد على الذاكرة: يختفي المستوى عندما تتحرك</li><li>أضواء محدودة في كل مرحلة: كل خطوة محسوبة</li><li>تحديات بلورات وجواهر فريدة بكنوز مخفية</li><li>زعماء أشداء والشرير دكتور فوغ</li><li>صعوبة قابلة للتخصيص ووضع منظور أول</li><li>ديمو مجاني متاح على Steam</li></ul>",
-    ].join(""),
-    steam_app_id: "3055110",
-    steam_url: "https://store.steampowered.com/app/3055110/Light_Dude/",
-    header_image: LIGHTHeader(
-      "/store_item_assets/steam/apps/3055110/869eff988d7d787919361111019d88ba4817acc4/header.jpg"
-    ),
-    capsule_image: LIGHTHeader(
-      "/store_item_assets/steam/apps/3055110/b5493c45bda728378256c3251ba54eca8f76b221/capsule_231x87.jpg"
-    ),
-    screenshots: lightDudeScreenshots,
-    videos: [],
-    tags: ["Single-player", "Puzzle", "Reflex", "Dark", "Boss Fights", "Demo Available"],
-    genres: ["Action", "Indie"],
-    release_date: null,
-    developer_id: "demo-developer",
-    developer_name: "Dergham Games",
-    publisher: "Dergham Games",
-    status: "approved",
-    rejection_reason: null,
-    reviewed_by: null,
-    reviewed_at: null,
-    spotlight_at: null,
-    windows_requirements: {
-      minimum: "OS: Windows 7/8/10/11 (64-bit) / Memory: 2 GB RAM / Storage: 500 MB available space",
-      recommended: "OS: Windows 10/11 (64-bit) / Memory: 2 GB RAM / Storage: 500 MB available space",
-    },
-    mac_requirements: null,
-    linux_requirements: null,
-    is_free: false,
-    price_usd: null,
-    metacritic_score: null,
-    // Sample figures for layout only: not official Steam ratings.
-    rating_count: 0,
-    average_rating: 0,
-    view_count: 642,
-    created_at: "2024-06-12T12:00:00.000Z",
-    updated_at: "2024-06-12T12:00:00.000Z",
   },
 ];
 

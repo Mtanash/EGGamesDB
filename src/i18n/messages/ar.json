@@ -237,7 +237,7 @@
     "reset_update_success": "تم تحديث كلمة المرور.",
     "reset_update_error": "تعذّر تحديث كلمة المرور. حاول مرة أخرى.",
     "reset_same_password": "اختر كلمة مرور لم تستخدمها من قبل.",
-    "no_account":  "ليس لديك حساب؟",
+    "no_account": "ليس لديك حساب؟",
     "have_account": "لديك حساب بالفعل؟",
     "email_already_registered": "هذا البريد الإلكتروني مسجّل مسبقًا. <login>سجّل الدخول</login> بدلًا من ذلك، أو <reset>أعد تعيين كلمة المرور</reset> إذا كنت قد نسيتها.",
     "verify_email": "تحقق من بريدك الإلكتروني",
@@ -250,8 +250,8 @@
     "login_success": "مرحباً بعودتك!",
     "register_success": "تم إنشاء الحساب! يرجى التحقق من بريدك الإلكتروني.",
     "logout_success": "تم تسجيل الخروج",
-    "become_contributor": "تريد إضافة ألعاب؟",
-    "become_contributor_desc": "سجّل كمساهم لإضافة وإدارة قوائم الألعاب المصرية.",
+    "become_contributor": "هل تريد نشر لعبتك؟",
+    "become_contributor_desc": "أنشئ حساب استوديو لإضافة ألعابك المصرية وإدارتها.",
     "create_developer": "أنشئ حساب مطور",
     "view_github": "عرض المشروع على GitHub",
     "made_in_egypt": "صُنع في مصر",
@@ -262,7 +262,7 @@
     "email_placeholder": "you@example.com",
     "password_placeholder": "••••••••",
     "password_hint": "8 أحرف على الأقل، مع حرف كبير ورقم",
-    "register_notice": "بالتسجيل، يمكنك طلب الانضمام كمساهم لإضافة الألعاب المصرية إلى الدليل.",
+    "register_notice": "اختر استوديو إذا كنت تصنع ألعابًا. يمكن لحسابات الاستوديو نشر الألعاب فورًا، ويراجع أحد المشرفين كل لعبة قبل ظهورها.",
     "back_to_login": "العودة إلى تسجيل الدخول",
     "account_type_legend": "نوع الحساب",
     "account_type_hint": "اختر طريقة استخدامك لـ EGGameDB. يمكنك تغيير ذلك لاحقًا من الإعدادات.",
@@ -425,7 +425,9 @@
     "view_queue": "فتح القائمة",
     "no_pending": "لا توجد ألعاب معلقة. القائمة خالية.",
     "no_users": "لا يوجد مستخدمون جدد لعرضهم.",
-    "status": { "pending": "قيد المراجعة" },
+    "status": {
+      "pending": "قيد المراجعة"
+    },
     "spotlight_title": "إبراز أحدث إصدار",
     "spotlight_badge": "واجهة الصفحة الرئيسية",
     "remove_spotlight": "إزالة الإبراز",
@@ -451,7 +453,11 @@
     "messages_title": "رسائل التواصل",
     "messages_desc": "ضع الرسائل كمقروءة أو محلولة، أو احذف الرسائل المزعجة.",
     "no_messages": "لا توجد رسائل بعد.",
-    "message_status": { "new": "جديدة", "read": "مقروءة", "resolved": "محلولة" },
+    "message_status": {
+      "new": "جديدة",
+      "read": "مقروءة",
+      "resolved": "محلولة"
+    },
     "mark_read": "تحديد كمقروءة",
     "mark_resolved": "تحديد كمحلولة",
     "delete": "حذف",
@@ -459,9 +465,14 @@
     "role": "الدور",
     "joined": "انضم في",
     "actions": "الإجراءات",
-    "to_contributor": "← مساهم",
+    "to_contributor": "← استوديو",
     "to_admin": "← مشرف",
-    "roles": { "user": "مستخدم", "contributor": "مساهم", "admin": "مشرف", "super_admin": "مشرف عام" },
+    "roles": {
+      "user": "مستخدم",
+      "contributor": "استوديو",
+      "admin": "مشرف",
+      "super_admin": "مشرف عام"
+    },
     "reason_required": "يرجى كتابة سبب الرفض.",
     "confirm_delete_review": "هل تريد حذف هذا التقييم نهائياً؟",
     "confirm_delete_user": "هل تريد حذف حساب هذا المستخدم نهائياً؟ لا يمكن التراجع عن ذلك.",
@@ -471,7 +482,7 @@
     "toast_application_rejected": "تم رفض الطلب.",
     "toast_review_deleted": "تم حذف التقييم.",
     "toast_user_deleted": "تم حذف المستخدم.",
-    "toast_demoted": "تم تخفيض المستخدم إلى مساهم.",
+    "toast_demoted": "تم تحويل المستخدم إلى حساب استوديو.",
     "toast_spotlight_set": "تم اختيار اللعبة كأحدث إصدار مميز.",
     "toast_spotlight_removed": "تمت إزالة الإبراز.",
     "toast_game_approved": "تم اعتماد اللعبة.",
@@ -479,15 +490,15 @@
     "toast_promoted": "تمت ترقية المستخدم إلى {role}."
   },
   "developer": {
-    "eyebrow": "مساحة عمل المساهم",
-    "title": "لوحة المطور",
+    "eyebrow": "مساحة عمل الاستوديو",
+    "title": "لوحة الاستوديو",
     "welcome": "مرحباً، {name}",
     "submit_game": "إرسال لعبة جديدة",
     "identity_label": "هوية الحساب",
-    "invitation_label": "صلاحية المساهمة",
+    "invitation_label": "حساب استوديو",
     "archive_label": "أرشيف الإرسال",
     "become_developer": "ساهم في بناء أرشيف الألعاب المصرية",
-    "invitation_body": "هل ترغب في إدراج لعبتك على EGGameDB؟ قدّم طلباً للحصول على صلاحية المساهمة وسيراجعه أحد المشرفين.",
+    "invitation_body": "حسابات الاستوديو فقط يمكنها نشر الألعاب. حوّل حسابك إلى استوديو من إعدادات ملفك الشخصي. التحويل فوري ولا يحتاج إلى موافقة، ويراجع أحد المشرفين ألعابك قبل نشرها.",
     "application_pending": "الطلب قيد المراجعة",
     "application_rejected": "رُفض طلبك. تواصل مع أحد المشرفين لمزيد من المعلومات.",
     "apply": "التقدم كمساهم",
@@ -502,10 +513,32 @@
     "confirm_delete": "هل تريد حذف هذه اللعبة نهائياً؟",
     "toast_application_submitted": "تم إرسال الطلب. سيراجعه أحد المشرفين.",
     "toast_game_deleted": "تم حذف اللعبة.",
-    "metrics": { "total": "الإجمالي", "approved": "معتمدة", "pending": "معلقة", "review": "مرفوضة / مسودة" },
-    "roles": { "user": "مستخدم", "contributor": "مساهم", "admin": "مشرف", "super_admin": "مشرف عام" },
-    "account_status": { "none": "لم يُطلب الوصول كمساهم", "pending": "الطلب قيد المراجعة", "approved": "تم اعتماد صلاحية المساهمة", "rejected": "الطلب يحتاج إلى مراجعة" },
-    "status": { "approved": "معتمدة", "pending": "قيد المراجعة", "rejected": "مرفوضة", "draft": "مسودة" }
+    "metrics": {
+      "total": "الإجمالي",
+      "approved": "معتمدة",
+      "pending": "معلقة",
+      "review": "مرفوضة / مسودة"
+    },
+    "roles": {
+      "user": "مستخدم",
+      "contributor": "استوديو",
+      "admin": "مشرف",
+      "super_admin": "مشرف عام"
+    },
+    "account_status": {
+      "none": "لم يُطلب الوصول كمساهم",
+      "pending": "الطلب قيد المراجعة",
+      "approved": "تم اعتماد صلاحية المساهمة",
+      "rejected": "الطلب يحتاج إلى مراجعة"
+    },
+    "status": {
+      "approved": "معتمدة",
+      "pending": "قيد المراجعة",
+      "rejected": "مرفوضة",
+      "draft": "مسودة"
+    },
+    "open_profile_settings": "فتح إعدادات الملف الشخصي",
+    "rejection_reason": "ملاحظات المشرف"
   },
   "profile": {
     "eyebrow": "الأرشيف الشخصي",
@@ -514,10 +547,17 @@
     "submissions_title": "إرسالاتي",
     "submit_game": "إرسال لعبة",
     "empty_games": "لم ترسل أي ألعاب بعد.",
-    "contributor_hint": "تحتاج إلى صلاحية المساهم لإرسال الألعاب. تواصل مع أحد المشرفين.",
+    "contributor_hint": "أضف لعبتك الأولى. يراجعها أحد المشرفين قبل ظهورها على الموقع.",
     "tabs_label": "أقسام الملف الشخصي",
-    "tabs": { "games": "ألعابي ({count})", "settings": "الإعدادات" },
-    "metrics": { "total": "الإرسالات", "approved": "معتمدة", "pending": "معلقة" },
+    "tabs": {
+      "games": "ألعابي ({count})",
+      "settings": "الإعدادات"
+    },
+    "metrics": {
+      "total": "الإرسالات",
+      "approved": "معتمدة",
+      "pending": "معلقة"
+    },
     "settings_label": "بيانات الحساب",
     "settings_title": "إعدادات الملف الشخصي",
     "settings_desc": "حافظ على هويتك العامة وروابط التواصل محدثة.",
@@ -531,7 +571,12 @@
     "twitter_placeholder": "من دون @",
     "save": "حفظ التغييرات",
     "toast_updated": "تم تحديث الملف الشخصي.",
-    "roles": { "user": "مستخدم", "contributor": "مساهم", "admin": "مشرف", "super_admin": "مشرف عام" }
+    "roles": {
+      "user": "مستخدم",
+      "contributor": "استوديو",
+      "admin": "مشرف",
+      "super_admin": "مشرف عام"
+    }
   },
   "submission": {
     "title": "أضف لعبة",
@@ -570,7 +615,7 @@
     "rate_limited": "طلبات كثيرة جداً. حاول مجدداً بعد قليل.",
     "network_error": "تعذر الاتصال. تحقق من اتصالك وحاول مجدداً.",
     "submit_error": "تعذر إرسال اللعبة. حاول مجدداً.",
-    "developer_only": "حسابات المطورين فقط",
+    "developer_only": "لحسابات الاستوديو فقط",
     "application_status": "حالة الطلب: {status}",
     "application_none": "لم يتم تقديم طلب",
     "application_pending": "قيد المراجعة",
@@ -579,7 +624,9 @@
     "go_dashboard": "الانتقال إلى لوحة التحكم",
     "header_preview": "معاينة صورة اللعبة الرئيسية",
     "capsule_preview": "معاينة غلاف اللعبة",
-    "screenshot_preview": "لقطة شاشة اللعبة {index}"
+    "screenshot_preview": "لقطة شاشة اللعبة {index}",
+    "studio_only_desc": "حوّل حسابك إلى استوديو من إعدادات ملفك الشخصي لتتمكن من نشر الألعاب. التحويل فوري ولا يحتاج إلى موافقة.",
+    "go_profile": "الانتقال إلى إعدادات الملف الشخصي"
   },
   "developers": {
     "title": "المطورون المصريون",
@@ -804,8 +851,15 @@
     "player_eyebrow": "ملف اللاعب",
     "badge_player": "لاعب",
     "tabs_label": "أقسام الملف الشخصي",
-    "metrics": { "wishlist": "قائمة الرغبات", "reviews": "التقييمات" },
-    "tabs": { "wishlist": "قائمة الرغبات ({count})", "reviews": "تقييماتي ({count})", "settings": "الإعدادات" },
+    "metrics": {
+      "wishlist": "قائمة الرغبات",
+      "reviews": "التقييمات"
+    },
+    "tabs": {
+      "wishlist": "قائمة الرغبات ({count})",
+      "reviews": "تقييماتي ({count})",
+      "settings": "الإعدادات"
+    },
     "reviews_title": "تقييماتي",
     "reviews_desc": "الألعاب التي قيّمتها.",
     "reviews_empty": "لم تقيّم أي لعبة بعد.",
@@ -817,9 +871,9 @@
     "account_type_title": "نوع الحساب",
     "account_type_player_current": "حسابك حساب لاعب. يعرض ملفك الشخصي قائمة رغباتك وتقييماتك.",
     "account_type_switch_title": "التحويل إلى حساب استوديو",
-    "account_type_switch_desc": "تنشر حسابات الاستوديو الألعاب وتديرها. التحويل يرسل طلب مطوّر إلى المشرفين. تبقى قائمة رغباتك وتقييماتك محفوظة، لكن ملفك الشخصي سيعرض لوحة الاستوديو بدلًا منها.",
-    "account_type_switch_cta": "تقديم طلب حساب استوديو",
-    "account_type_switch_done": "تم إرسال الطلب. سيراجعه أحد المشرفين.",
+    "account_type_switch_desc": "تنشر حسابات الاستوديو الألعاب وتديرها. التحويل فوري ولا يحتاج إلى موافقة، وتبقى قائمة رغباتك وتقييماتك محفوظة.",
+    "account_type_switch_cta": "التحويل إلى استوديو",
+    "account_type_switch_done": "أصبح حسابك استوديو. يمكنك الآن إضافة ألعابك.",
     "account_type_unavailable": "أنواع الحسابات غير متاحة بعد. يرجى المحاولة لاحقًا.",
     "error": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
   },

@@ -30,7 +30,6 @@ import {
   Star,
   Mail,
   MessageSquare,
-  Rocket,
   Trash2,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -43,7 +42,6 @@ interface AdminDashboardClientProps {
   approvedGames: Game[];
   spotlightGame: Game | null;
   contactMessages: ContactMessage[];
-  developerApplications: Profile[];
   allReviews: (GameReview & { profiles?: Profile; games?: Partial<Game> })[];
   reports: Report[];
   reportsTableMissing: boolean;
@@ -56,7 +54,7 @@ interface AdminDashboardClientProps {
   studioSuggestions: string[];
 }
 
-type AdminTab = "overview" | "games" | "reports" | "users" | "messages" | "reviews" | "applications" | "studios";
+type AdminTab = "overview" | "games" | "reports" | "users" | "messages" | "reviews" | "studios";
 
 const statCards = (stats: AdminStats, t: (key: string) => string) => [
   { icon: Gamepad2, label: t("total_games"), value: stats.total_games },
@@ -74,7 +72,6 @@ export function AdminDashboardClient({
   approvedGames,
   spotlightGame: initialSpotlight,
   contactMessages: initialMessages,
-  developerApplications: initialApplications,
   allReviews: initialReviews,
   reports: initialReports,
   reportsTableMissing,
@@ -97,7 +94,6 @@ export function AdminDashboardClient({
   const [games, setGames] = useState(pendingGames);
   const [spotlightGame, setSpotlightGame] = useState<Game | null>(initialSpotlight);
   const [messages, setMessages] = useState(initialMessages);
-  const [applications, setApplications] = useState(initialApplications);
   const [reviews, setReviews] = useState(initialReviews);
   const [reports, setReports] = useState(initialReports);
   const [reportDialog, setReportDialog] = useState<{ report: Report; status: "resolved" | "dismissed" } | null>(null);
@@ -139,30 +135,6 @@ export function AdminDashboardClient({
     if (error) { toast.error(error.message); return; }
     setMessages((prev) => prev.filter((m) => m.id !== msgId));
     toast.success(t("toast_message_deleted"));
-  };
-
-  const handleApproveDeveloper = async (userId: string) => {
-    setProcessing(`dev-${userId}`);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ role: "contributor", developer_status: "approved" })
-      .eq("id", userId);
-    setProcessing(null);
-    if (error) { toast.error(error.message); return; }
-    toast.success(t("toast_developer_approved"));
-    setApplications((prev) => prev.filter((u) => u.id !== userId));
-  };
-
-  const handleRejectDeveloper = async (userId: string) => {
-    setProcessing(`dev-${userId}`);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ developer_status: "rejected" })
-      .eq("id", userId);
-    setProcessing(null);
-    if (error) { toast.error(error.message); return; }
-    toast.success(t("toast_application_rejected"));
-    setApplications((prev) => prev.filter((u) => u.id !== userId));
   };
 
   const handleDeleteReview = async (reviewId: string) => {
@@ -267,7 +239,6 @@ export function AdminDashboardClient({
     { key: "overview" as const, icon: LayoutDashboard, label: t("tabs.overview") },
     { key: "games" as const, icon: Gamepad2, label: t("tabs.games", { count: stats.pending_games }) },
     { key: "reports" as const, icon: AlertTriangle, label: t("tabs.reports", { count: reports.filter((report) => report.status === "open").length }) },
-    { key: "applications" as const, icon: Rocket, label: t("tabs.applications", { count: applications.length }) },
     { key: "reviews" as const, icon: MessageSquare, label: t("tabs.reviews", { count: stats.total_reviews }) },
     { key: "messages" as const, icon: Mail, label: t("tabs.messages", { count: messages.length }) },
     { key: "users" as const, icon: Users, label: t("tabs.users") },
@@ -495,7 +466,6 @@ export function AdminDashboardClient({
             />
           )}
 
-          {activeTab === "applications" && <section className="border border-eg-border bg-eg-card p-4 sm:p-5"><p className="text-[11px] uppercase tracking-[0.14em] text-eg-muted">{t("priority_label")}</p><h2 className="mt-1 font-bold text-eg-heading">{t("applications_title")}</h2><p className="mt-1 text-xs text-eg-muted">{t("applications_desc")}</p>{applications.length === 0 ? <p className="py-8 text-center text-sm text-eg-muted">{t("no_applications")}</p> : <div className="mt-4 divide-y divide-eg-border">{applications.map((dev) => <div key={dev.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0"><Avatar src={dev.avatar_url} name={dev.display_name || dev.username} size="sm" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-eg-heading">{dev.display_name || dev.username}</p><p className="text-xs text-eg-muted">@{dev.username} · {t("applied", { date: formatDate(dev.created_at, locale) })}</p></div><div className="flex gap-2"><Button size="sm" variant="success" loading={processing === `dev-${dev.id}`} onClick={() => handleApproveDeveloper(dev.id)}><CheckCircle size={14} aria-hidden="true" />{t("approve")}</Button><Button size="sm" variant="danger" loading={processing === `dev-${dev.id}`} onClick={() => handleRejectDeveloper(dev.id)}><XCircle size={14} aria-hidden="true" />{t("reject")}</Button></div></div>)}</div>}</section>}
 
           {activeTab === "reviews" && <section className="border border-eg-border bg-eg-card p-4 sm:p-5"><p className="text-[11px] uppercase tracking-[0.14em] text-eg-muted">{t("moderation_label")}</p><h2 className="mt-1 font-bold text-eg-heading">{t("reviews_title")}</h2><p className="mt-1 text-xs text-eg-muted">{t("reviews_desc")}</p>{reviews.length === 0 ? <p className="py-8 text-center text-sm text-eg-muted">{t("no_reviews")}</p> : <div className="mt-4 divide-y divide-eg-border">{reviews.map((review) => <article key={review.id} className="py-3 first:pt-0"><div className="flex flex-wrap items-center gap-2"><span className="text-sm font-medium text-eg-heading">{review.profiles?.display_name || review.profiles?.username || t("unknown_user")}</span><span className="text-xs text-eg-muted">{t("on")}</span>{review.games?.title && <Link href={`/games/${review.games.slug}`} className="text-xs text-eg-gold hover:underline">{review.games.title}</Link>}<span className="flex items-center gap-0.5" aria-label={t("rating_aria", { rating: review.rating })}>{Array.from({ length: 10 }, (_, index) => <Star key={index} size={10} className={index < review.rating ? "text-eg-gold fill-eg-gold" : "text-eg-muted"} aria-hidden="true" />)}</span><span className="ms-auto text-xs text-eg-muted">{formatDate(review.created_at, locale)}</span><Button variant="ghost" size="sm" className="gap-1 text-red-400 hover:text-red-300" onClick={() => handleDeleteReview(review.id)}><Trash2 size={13} aria-hidden="true" />{t("remove")}</Button></div></article>)}</div>}</section>}
 

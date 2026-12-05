@@ -12,7 +12,8 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { profileUpdateSchema, type ProfileUpdateInput } from "@/lib/validators/auth";
 import { formatDate } from "@/lib/utils";
-import { Gamepad2, Settings, Calendar, PlusCircle } from "lucide-react";
+import { Gamepad2, Settings, Calendar, PlusCircle, Heart } from "lucide-react";
+import { WishlistSection, type WishlistItem } from "@/components/profile/WishlistSection";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import type { Profile, Game } from "@/types";
@@ -20,16 +21,20 @@ import type { Profile, Game } from "@/types";
 interface ProfileClientProps {
   profile: Profile;
   games: Game[];
+  wishlist: WishlistItem[];
+  wishlistAvailable: boolean;
   locale: string;
 }
 
-export function ProfileClient({ profile, games, locale }: ProfileClientProps) {
+export function ProfileClient({ profile, games, wishlist: initialWishlist, wishlistAvailable, locale }: ProfileClientProps) {
   const t = useTranslations("profile");
   const tv = useTranslations("validation");
   const validationError = (message?: string) =>
     message && tv.has(message) ? tv(message as never) : message;
   const supabase = createClient();
-  const [activeTab, setActiveTab] = useState<"games" | "settings">("games");
+  const ta = useTranslations("account");
+  const [activeTab, setActiveTab] = useState<"games" | "wishlist" | "settings">("games");
+  const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>(initialWishlist);
   const [saving, setSaving] = useState(false);
 
   const { register, handleSubmit, formState: { errors } } = useForm<ProfileUpdateInput>({
@@ -59,6 +64,7 @@ export function ProfileClient({ profile, games, locale }: ProfileClientProps) {
   };
   const tabs = [
     { key: "games" as const, icon: Gamepad2, label: t("tabs.games", { count: games.length }) },
+    { key: "wishlist" as const, icon: Heart, label: ta("tabs.wishlist", { count: wishlistAvailable ? wishlistItems.length : 0 }) },
     { key: "settings" as const, icon: Settings, label: t("tabs.settings") },
   ];
 
@@ -81,7 +87,9 @@ export function ProfileClient({ profile, games, locale }: ProfileClientProps) {
 
         <nav aria-label={t("tabs_label")} className="mt-5 overflow-x-auto border-y border-eg-border"><div className="flex min-w-max">{tabs.map((tab) => <button key={tab.key} type="button" aria-current={activeTab === tab.key ? "page" : undefined} onClick={() => setActiveTab(tab.key)} className={`flex min-h-11 items-center gap-2 border-b-2 px-4 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-eg-gold ${activeTab === tab.key ? "border-eg-gold text-eg-gold" : "border-transparent text-eg-text-sub hover:text-eg-heading"}`}><tab.icon size={15} aria-hidden="true" />{tab.label}</button>)}</div></nav>
 
-        {activeTab === "games" && <section className="mt-5"><div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[11px] uppercase tracking-[0.14em] text-eg-muted">{t("archive_label")}</p><h2 className="mt-1 font-bold text-eg-heading">{t("submissions_title")}</h2></div>{["contributor", "admin", "super_admin"].includes(profile.role) && <Link href="/submit"><Button size="sm" className="gap-2"><PlusCircle size={14} aria-hidden="true" />{t("submit_game")}</Button></Link>}</div>{games.length === 0 ? <div className="border border-eg-border py-12 text-center"><Gamepad2 size={32} className="mx-auto mb-3 text-eg-muted" aria-hidden="true" /><p className="text-sm text-eg-muted">{t("empty_games")}</p>{profile.role === "user" && <p className="mx-auto mt-2 max-w-sm text-xs text-eg-muted">{t("contributor_hint")}</p>}</div> : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{games.map((game) => <GameCard key={game.id} game={game} locale={locale} />)}</div>}</section>}
+        {activeTab === "games" && <section className="mt-5"><div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[11px] uppercase tracking-[0.14em] text-eg-muted">{t("archive_label")}</p><h2 className="mt-1 font-bold text-eg-heading">{t("submissions_title")}</h2></div>{profile.role !== "user" && <Link href="/submit"><Button size="sm" className="gap-2"><PlusCircle size={14} aria-hidden="true" />{t("submit_game")}</Button></Link>}</div>{games.length === 0 ? <div className="border border-eg-border py-12 text-center"><Gamepad2 size={32} className="mx-auto mb-3 text-eg-muted" aria-hidden="true" /><p className="text-sm text-eg-muted">{t("empty_games")}</p>{profile.role === "user" && <p className="mx-auto mt-2 max-w-sm text-xs text-eg-muted">{t("contributor_hint")}</p>}</div> : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{games.map((game) => <GameCard key={game.id} game={game} locale={locale} />)}</div>}</section>}
+
+        {activeTab === "wishlist" && <WishlistSection profileId={profile.id} items={wishlistItems} onItemsChange={setWishlistItems} available={wishlistAvailable} locale={locale} />}
 
         {activeTab === "settings" && <section className="mt-5 max-w-2xl border border-eg-border bg-eg-card p-4 sm:p-5"><p className="text-[11px] uppercase tracking-[0.14em] text-eg-muted">{t("settings_label")}</p><h2 className="mt-1 font-bold text-eg-heading">{t("settings_title")}</h2><p className="mt-1 text-xs text-eg-muted">{t("settings_desc")}</p><form onSubmit={handleSubmit(saveProfile)} className="mt-5 space-y-5"><div className="border-b border-eg-border pb-5"><p className="mb-3 text-xs font-semibold text-eg-text-sub">{t("identity_group")}</p><div className="space-y-4"><Input label={t("display_name")} error={validationError(errors.display_name?.message)} {...register("display_name")} /><Textarea label={t("bio")} rows={3} error={validationError(errors.bio?.message)} {...register("bio")} /></div></div><div className="border-b border-eg-border pb-5"><p className="mb-3 text-xs font-semibold text-eg-text-sub">{t("links_group")}</p><div className="space-y-4"><Input label={t("website")} type="url" placeholder="https://..." error={validationError(errors.website?.message)} {...register("website")} /><div className="grid gap-4 sm:grid-cols-2"><Input label={t("twitter")} placeholder={t("twitter_placeholder")} error={validationError(errors.twitter?.message)} {...register("twitter")} /><Input label={t("github")} error={validationError(errors.github?.message)} {...register("github")} /></div></div></div><Button type="submit" loading={saving}>{t("save")}</Button></form></section>}
       </div>

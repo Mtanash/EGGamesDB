@@ -15,6 +15,10 @@ In Supabase Dashboard, open **Authentication → Email Templates**. For each tem
 
 The templates use Supabase's `{{ .ConfirmationURL }}`, `{{ .Token }}`, `{{ .Email }}`, and `{{ .NewEmail }}` variables. Keep those placeholders unchanged.
 
+## Why the Arabic is written as `&#1571;` codes
+
+The Arabic text in these files is stored as HTML character codes (for example `&#1571;` for أ), so each file is plain ASCII. Some mail pipelines send the email with the wrong character set, which turns raw Arabic into garbled symbols. ASCII-only HTML displays correctly whatever character set the email claims. Keep it that way: if you edit the Arabic, convert it back to codes before pasting.
+
 ## Configure URLs
 
 1. In Supabase Dashboard, open **Authentication → URL Configuration**.

@@ -25,23 +25,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
     .single();
   if (!profile) redirect(`/${locale}/login`);
 
-  if (resolveAccountType(profile) === "studio") {
-    const { data: myGames } = await supabase
-      .from("games")
-      .select("*")
-      .eq("developer_id", user.id)
-      .order("created_at", { ascending: false });
-
-    return (
-      <ProfileClient
-        profile={profile}
-        games={myGames ?? []}
-        locale={locale}
-      />
-    );
-  }
-
-  // Player profile. Rows for games that are no longer approved come back with a
+  // Wishlist (players and studios). Rows for games that are no longer approved come back with a
   // null game (RLS hides them), so they are dropped here.
   const [wishlistResult, reviewsResult] = await Promise.all([
     supabase
@@ -64,6 +48,24 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
         return game && game.status === "approved" ? [{ added_at: row.created_at, game }] : [];
       })
     : [];
+
+  if (resolveAccountType(profile) === "studio") {
+    const { data: myGames } = await supabase
+      .from("games")
+      .select("*")
+      .eq("developer_id", user.id)
+      .order("created_at", { ascending: false });
+
+    return (
+      <ProfileClient
+        profile={profile}
+        games={myGames ?? []}
+        wishlist={wishlist}
+        wishlistAvailable={wishlistAvailable}
+        locale={locale}
+      />
+    );
+  }
 
   const reviews: PlayerReview[] = (reviewsResult.data ?? []).flatMap((row) => {
     const game = row.game as unknown as (PlayerReview["game"] & { status: string }) | null;

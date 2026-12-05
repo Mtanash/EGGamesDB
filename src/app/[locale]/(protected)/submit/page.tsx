@@ -19,7 +19,7 @@ export default async function SubmitPage({ params }: SubmitPageProps) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const { data: profile } = user
-    ? await supabase.from("profiles").select("role, developer_status").eq("id", user.id).single()
+    ? await supabase.from("profiles").select("role").eq("id", user.id).single()
     : { data: null };
   const canSubmit = !!profile && ["contributor", "admin", "super_admin"].includes(profile.role);
   return (
@@ -28,8 +28,8 @@ export default async function SubmitPage({ params }: SubmitPageProps) {
         {canSubmit ? <GameSubmissionForm locale={locale} /> : (
           <section className="border border-eg-border bg-eg-card p-6">
             <h1 className="text-2xl font-black text-eg-heading">{t("developer_only")}</h1>
-            <p className="mt-2 text-eg-text-sub">{t("application_status", { status: t(`application_${profile?.developer_status ?? "none"}`) })}</p>
-            <Link href="/dashboard" className="mt-5 inline-flex rounded bg-eg-gold px-4 py-2 font-semibold text-black">{t("go_dashboard")}</Link>
+            <p className="mt-2 text-eg-text-sub">{t("studio_only_desc")}</p>
+            <Link href="/profile" className="mt-5 inline-flex rounded bg-eg-gold px-4 py-2 font-semibold text-black">{t("go_profile")}</Link>
           </section>
         )}
       </div>

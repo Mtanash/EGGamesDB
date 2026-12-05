@@ -29,7 +29,6 @@ export default async function AdminPage({ params }: AdminPageProps) {
     { data: approvedGamesList },
     { data: spotlightGame },
     { data: contactMessages },
-    { data: developerApplications },
     { data: allReviews },
   ] = await Promise.all([
     supabase.from("games").select("*", { count: "exact", head: true }),
@@ -43,7 +42,6 @@ export default async function AdminPage({ params }: AdminPageProps) {
     supabase.from("games").select("*").eq("status", "approved").order("created_at", { ascending: false }).limit(50),
     supabase.from("games").select("*").eq("status", "approved").not("spotlight_at", "is", null).order("spotlight_at", { ascending: false }).limit(1).single(),
     supabase.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(50),
-    supabase.from("profiles").select("*").eq("developer_status", "pending").order("created_at", { ascending: false }).limit(20),
     supabase.from("game_reviews").select("*, profiles!game_reviews_user_id_fkey(username, display_name), games!game_reviews_game_id_fkey(title, slug)").order("created_at", { ascending: false }).limit(50),
   ]);
 
@@ -106,7 +104,6 @@ export default async function AdminPage({ params }: AdminPageProps) {
       approvedGames={approvedGamesList ?? []}
       spotlightGame={spotlightGame ?? null}
       contactMessages={contactMessages ?? []}
-      developerApplications={developerApplications ?? []}
       allReviews={allReviews ?? []}
       reports={reports}
       reportsTableMissing={!!reportsError}

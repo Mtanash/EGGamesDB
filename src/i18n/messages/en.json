@@ -237,7 +237,7 @@
     "reset_update_success": "Your password has been updated.",
     "reset_update_error": "We couldn't update your password. Please try again.",
     "reset_same_password": "Choose a password you haven't used before.",
-    "no_account":  "Don't have an account?",
+    "no_account": "Don't have an account?",
     "have_account": "Already have an account?",
     "email_already_registered": "This email is already registered. <login>Log in</login> instead, or <reset>reset your password</reset> if you forgot it.",
     "verify_email": "Check your email",
@@ -250,8 +250,8 @@
     "login_success": "Welcome back!",
     "register_success": "Account created! Please verify your email.",
     "logout_success": "Logged out successfully",
-    "become_contributor": "Want to submit games?",
-    "become_contributor_desc": "Register as a contributor to add and manage Egyptian game listings.",
+    "become_contributor": "Want to publish your game?",
+    "become_contributor_desc": "Create a studio account to add and manage your Egyptian game listings.",
     "create_developer": "Create a developer account",
     "view_github": "View on GitHub",
     "made_in_egypt": "Made in Egypt",
@@ -262,7 +262,7 @@
     "email_placeholder": "you@example.com",
     "password_placeholder": "••••••••",
     "password_hint": "Min 8 chars, 1 uppercase, 1 number",
-    "register_notice": "By registering, you can request to become a contributor to add Egyptian game listings.",
+    "register_notice": "Pick Studio if you make games. Studio accounts can publish games right away; each game is checked by an admin before it goes live.",
     "back_to_login": "Back to Login",
     "account_type_legend": "Account type",
     "account_type_hint": "Choose how you will use EGGameDB. You can change this later in your settings.",
@@ -425,7 +425,9 @@
     "view_queue": "Open queue",
     "no_pending": "No pending games. The queue is clear.",
     "no_users": "No recent users to show.",
-    "status": { "pending": "Pending" },
+    "status": {
+      "pending": "Pending"
+    },
     "spotlight_title": "Newest release spotlight",
     "spotlight_badge": "Homepage hero",
     "remove_spotlight": "Remove spotlight",
@@ -451,7 +453,11 @@
     "messages_title": "Contact messages",
     "messages_desc": "Mark messages read or resolved, or remove spam.",
     "no_messages": "No messages yet.",
-    "message_status": { "new": "New", "read": "Read", "resolved": "Resolved" },
+    "message_status": {
+      "new": "New",
+      "read": "Read",
+      "resolved": "Resolved"
+    },
     "mark_read": "Mark read",
     "mark_resolved": "Mark resolved",
     "delete": "Delete",
@@ -459,9 +465,14 @@
     "role": "Role",
     "joined": "Joined",
     "actions": "Actions",
-    "to_contributor": "→ Contributor",
+    "to_contributor": "→ Studio",
     "to_admin": "→ Admin",
-    "roles": { "user": "User", "contributor": "Contributor", "admin": "Admin", "super_admin": "Super admin" },
+    "roles": {
+      "user": "User",
+      "contributor": "Studio",
+      "admin": "Admin",
+      "super_admin": "Super admin"
+    },
     "reason_required": "Please provide a rejection reason.",
     "confirm_delete_review": "Delete this review permanently?",
     "confirm_delete_user": "Delete this user account permanently? This cannot be undone.",
@@ -471,7 +482,7 @@
     "toast_application_rejected": "Application rejected.",
     "toast_review_deleted": "Review deleted.",
     "toast_user_deleted": "User deleted.",
-    "toast_demoted": "User demoted to contributor.",
+    "toast_demoted": "User changed to a studio account.",
     "toast_spotlight_set": "Game set as the newest release spotlight.",
     "toast_spotlight_removed": "Spotlight removed.",
     "toast_game_approved": "Game approved.",
@@ -479,15 +490,15 @@
     "toast_promoted": "User promoted to {role}."
   },
   "developer": {
-    "eyebrow": "Contributor workspace",
-    "title": "Developer Dashboard",
+    "eyebrow": "Studio workspace",
+    "title": "Studio Dashboard",
     "welcome": "Welcome, {name}",
     "submit_game": "Submit new game",
     "identity_label": "Account identity",
-    "invitation_label": "Contributor access",
+    "invitation_label": "Studio account",
     "archive_label": "Submission archive",
     "become_developer": "Build the Egyptian game archive",
-    "invitation_body": "Want to list your game on EGGameDB? Apply for contributor access and an admin will review your request.",
+    "invitation_body": "Only studio accounts can publish games. Switch to a studio account from your profile settings. It is instant, no approval needed. Your games are checked by an admin before they go live.",
     "application_pending": "Application pending review",
     "application_rejected": "Your application was rejected. Contact an admin for more information.",
     "apply": "Apply to become a contributor",
@@ -502,10 +513,32 @@
     "confirm_delete": "Delete this game permanently?",
     "toast_application_submitted": "Application submitted. An admin will review it.",
     "toast_game_deleted": "Game deleted.",
-    "metrics": { "total": "Total", "approved": "Approved", "pending": "Pending", "review": "Rejected / draft" },
-    "roles": { "user": "User", "contributor": "Contributor", "admin": "Admin", "super_admin": "Super admin" },
-    "account_status": { "none": "Contributor access not requested", "pending": "Application pending", "approved": "Contributor access approved", "rejected": "Application needs review" },
-    "status": { "approved": "Approved", "pending": "Pending review", "rejected": "Rejected", "draft": "Draft" }
+    "metrics": {
+      "total": "Total",
+      "approved": "Approved",
+      "pending": "Pending",
+      "review": "Rejected / draft"
+    },
+    "roles": {
+      "user": "User",
+      "contributor": "Studio",
+      "admin": "Admin",
+      "super_admin": "Super admin"
+    },
+    "account_status": {
+      "none": "Contributor access not requested",
+      "pending": "Application pending",
+      "approved": "Contributor access approved",
+      "rejected": "Application needs review"
+    },
+    "status": {
+      "approved": "Approved",
+      "pending": "Pending review",
+      "rejected": "Rejected",
+      "draft": "Draft"
+    },
+    "open_profile_settings": "Open profile settings",
+    "rejection_reason": "Admin feedback"
   },
   "profile": {
     "eyebrow": "Personal archive",
@@ -514,10 +547,17 @@
     "submissions_title": "My submissions",
     "submit_game": "Submit game",
     "empty_games": "You have not submitted any games yet.",
-    "contributor_hint": "You need Contributor access to submit games. Contact an admin.",
+    "contributor_hint": "Add your first game. An admin checks it before it appears on the site.",
     "tabs_label": "Profile sections",
-    "tabs": { "games": "My games ({count})", "settings": "Settings" },
-    "metrics": { "total": "Submissions", "approved": "Approved", "pending": "Pending" },
+    "tabs": {
+      "games": "My games ({count})",
+      "settings": "Settings"
+    },
+    "metrics": {
+      "total": "Submissions",
+      "approved": "Approved",
+      "pending": "Pending"
+    },
     "settings_label": "Account details",
     "settings_title": "Profile settings",
     "settings_desc": "Keep your public identity and contact links current.",
@@ -531,7 +571,12 @@
     "twitter_placeholder": "without @",
     "save": "Save changes",
     "toast_updated": "Profile updated.",
-    "roles": { "user": "User", "contributor": "Contributor", "admin": "Admin", "super_admin": "Super admin" }
+    "roles": {
+      "user": "User",
+      "contributor": "Studio",
+      "admin": "Admin",
+      "super_admin": "Super admin"
+    }
   },
   "submission": {
     "title": "Submit a Game",
@@ -570,7 +615,7 @@
     "rate_limited": "Too many requests. Please try again shortly.",
     "network_error": "Network error. Check your connection and try again.",
     "submit_error": "Could not submit your game. Please try again.",
-    "developer_only": "Developer accounts only",
+    "developer_only": "Studio accounts only",
     "application_status": "Application status: {status}",
     "application_none": "No application submitted",
     "application_pending": "Pending review",
@@ -579,7 +624,9 @@
     "go_dashboard": "Go to dashboard",
     "header_preview": "Game header preview",
     "capsule_preview": "Game capsule preview",
-    "screenshot_preview": "Game screenshot {index}"
+    "screenshot_preview": "Game screenshot {index}",
+    "studio_only_desc": "Switch to a studio account from your profile settings to publish games. It is instant, no approval needed.",
+    "go_profile": "Go to profile settings"
   },
   "developers": {
     "title": "Egyptian Developers",
@@ -804,8 +851,15 @@
     "player_eyebrow": "Player profile",
     "badge_player": "Player",
     "tabs_label": "Profile sections",
-    "metrics": { "wishlist": "Wishlist", "reviews": "Reviews" },
-    "tabs": { "wishlist": "Wishlist ({count})", "reviews": "My ratings ({count})", "settings": "Settings" },
+    "metrics": {
+      "wishlist": "Wishlist",
+      "reviews": "Reviews"
+    },
+    "tabs": {
+      "wishlist": "Wishlist ({count})",
+      "reviews": "My ratings ({count})",
+      "settings": "Settings"
+    },
     "reviews_title": "My ratings",
     "reviews_desc": "Games you have rated.",
     "reviews_empty": "You have not rated any games yet.",
@@ -817,9 +871,9 @@
     "account_type_title": "Account type",
     "account_type_player_current": "You have a Player account. Your profile shows your wishlist and reviews.",
     "account_type_switch_title": "Switch to a Studio account",
-    "account_type_switch_desc": "Studio accounts publish and manage games. Switching sends a developer application to our admins. Your wishlist and reviews are kept, but your profile will show the studio workspace instead.",
-    "account_type_switch_cta": "Apply for a Studio account",
-    "account_type_switch_done": "Application sent. An admin will review it.",
+    "account_type_switch_desc": "Studio accounts publish and manage games. The switch is instant, no approval needed. Your wishlist and reviews are kept.",
+    "account_type_switch_cta": "Switch to Studio",
+    "account_type_switch_done": "You are now a studio. You can add your games.",
     "account_type_unavailable": "Account types are not available yet. Please check back soon.",
     "error": "Something went wrong. Please try again."
   },
