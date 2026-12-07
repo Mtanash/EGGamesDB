@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
-import { AtSign, BadgeCheck, Code2, Lock, Mail } from "lucide-react";
+import { BadgeCheck, Code2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Link } from "@/i18n/navigation";
@@ -12,22 +12,10 @@ import { createClient } from "@/lib/supabase/client";
 
 const channels = [
   {
-    icon: Mail,
-    labelKey: "channels.email",
-    value: "hello@eggamedb.com",
-    href: "mailto:hello@eggamedb.com",
-  },
-  {
     icon: Code2,
     labelKey: "channels.github",
     value: "github.com/Zeyad97/EGGamesDB",
     href: "https://github.com/Zeyad97/EGGamesDB",
-  },
-  {
-    icon: AtSign,
-    labelKey: "channels.twitter",
-    value: "@eggamedb",
-    href: "https://twitter.com/eggamedb",
   },
 ] as const;
 

@@ -85,6 +85,8 @@ export async function CatalogPage({ locale, sp, platform }: CatalogPageProps) {
 
             return query
               .order(filters.sortBy ?? "created_at", { ascending: filters.sortOrder === "asc" })
+              .order(filters.sortBy === "average_rating" ? "rating_count" : "created_at", { ascending: false })
+              .order("title", { ascending: true })
               .range(
                 ((filters.page ?? 1) - 1) * PAGE_SIZE,
                 ((filters.page ?? 1) - 1) * PAGE_SIZE + PAGE_SIZE - 1

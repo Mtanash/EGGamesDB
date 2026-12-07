@@ -106,7 +106,8 @@
     "view_store_page": "View store page",
     "empty_home": "No approved games yet: approved submissions appear here.",
     "empty_home_hint": "Developers can submit a game from the dashboard.",
-    "empty_shelf": "Nothing here yet."
+    "empty_shelf": "Nothing here yet.",
+    "top_rated_empty": "No ratings yet. Rate a game you played and it shows up here."
   },
   "landing": {
     "metadata_title": "EGGameDB: Egyptian games in one place",
@@ -867,11 +868,11 @@
       },
       "rights": {
         "title": "Your Rights",
-        "content": "You may request deletion of your account and data at any time by contacting us at hello@eggamedb.com."
+        "content": "You may request deletion of your account and data at any time by sending us a message from the Contact page."
       },
       "contact": {
         "title": "Contact",
-        "content": "For privacy concerns, email us at hello@eggamedb.com."
+        "content": "For privacy concerns, send us a message from the Contact page."
       }
     }
   },

@@ -34,7 +34,7 @@ export function FeaturedGames({ games, locale }: FeaturedGamesProps) {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-eg-muted">{t("empty_shelf")}</p>
+          <p className="text-xs text-eg-muted">{t("top_rated_empty")}</p>
         )}
       </div>
     </section>

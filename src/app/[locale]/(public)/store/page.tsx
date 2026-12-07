@@ -47,7 +47,10 @@ export default async function HomePage({ params }: HomeProps) {
         .select("*")
         .eq("status", "approved")
         .eq("platform", "steam")
+        // Only games people actually rated; with no ratings the order would be random.
+        .gt("rating_count", 0)
         .order("average_rating", { ascending: false })
+        .order("rating_count", { ascending: false })
         .limit(8),
       orderByNewestApproved(
         supabase

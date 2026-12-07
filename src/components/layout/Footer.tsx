@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { AtSign, Code2, Mail } from "lucide-react";
+import { Code2 } from "lucide-react";
 import { Wordmark } from "@/components/layout/Brand";
 
 const platformLinks = [
@@ -18,8 +18,6 @@ const legalLinks = [
 
 const socialLinks = [
   { href: "https://github.com/Zeyad97/EGGamesDB", label: "GitHub", Icon: Code2 },
-  { href: "https://twitter.com/eggamedb", label: "Twitter", Icon: AtSign },
-  { href: "mailto:hello@eggamedb.com", label: "Email", Icon: Mail },
 ] as const;
 
 export function Footer() {
