@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { PlayCircle } from "lucide-react";
@@ -20,6 +20,49 @@ function videoEmbedUrl(video: Video): string | null {
   return null;
 }
 
+/**
+ * Plays an HLS stream. Safari (and other browsers with native HLS) play the
+ * .m3u8 directly; elsewhere hls.js is loaded on demand.
+ */
+function HlsVideo({ src, poster, title }: { src: string; poster?: string; title: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = src;
+      return;
+    }
+    let destroyed = false;
+    let hls: { destroy(): void } | null = null;
+    import("hls.js").then(({ default: Hls }) => {
+      if (destroyed || !Hls.isSupported()) return;
+      const instance = new Hls({ capLevelToPlayerSize: true });
+      instance.loadSource(src);
+      instance.attachMedia(video);
+      hls = instance;
+    }, () => {});
+    return () => {
+      destroyed = true;
+      hls?.destroy();
+    };
+  }, [src]);
+
+  return (
+    <video
+      ref={ref}
+      poster={poster}
+      controls
+      autoPlay
+      muted
+      playsInline
+      aria-label={title}
+      className="h-full w-full"
+    />
+  );
+}
+
 export function GameVideos({ videos, title }: GameVideosProps) {
   const t = useTranslations("games");
   const [active, setActive] = useState(0);
@@ -27,7 +70,7 @@ export function GameVideos({ videos, title }: GameVideosProps) {
   if (!videos.length) return null;
 
   const playable = videos.filter(
-    (v) => videoEmbedUrl(v) || v.mp4_url || v.webm_url
+    (v) => videoEmbedUrl(v) || v.mp4_url || v.webm_url || v.hls_url
   );
   if (!playable.length) return null;
 
@@ -58,6 +101,13 @@ export function GameVideos({ videos, title }: GameVideosProps) {
               autoPlay
               playsInline
               className="h-full w-full"
+            />
+          ) : current.hls_url ? (
+            <HlsVideo
+              key={current.hls_url}
+              src={current.hls_url}
+              poster={current.thumbnail ?? undefined}
+              title={`${title} video ${active + 1}`}
             />
           ) : null}
         </div>

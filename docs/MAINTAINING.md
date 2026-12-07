@@ -86,6 +86,7 @@ If Vercel is connected to the GitHub repo, keep **Settings → Git → Git Fork 
 | Supabase database password | your password manager | anywhere else |
 | `UPSTASH_REDIS_REST_TOKEN` | `.env.local`, Vercel | the repo |
 | SMTP / Resend API key | Supabase Auth settings | the repo |
+| `RESEND_API_KEY` (studio approval emails) | `.env.local`, Vercel | the repo |
 
 The anon key and project URL are public by design. Row Level Security protects the data.
 

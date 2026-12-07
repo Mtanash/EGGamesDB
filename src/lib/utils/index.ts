@@ -53,6 +53,25 @@ export function extractSteamAppId(input: string): string | null {
   return match ? match[1] : null;
 }
 
+/**
+ * Normalizes an itch.io game page to https://<creator>.itch.io/<game>, or null.
+ * Only *.itch.io game pages are accepted (no custom domains, no other paths).
+ */
+export function normalizeItchUrl(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+  try {
+    const url = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+    const host = url.hostname.toLowerCase();
+    if (!/^[a-z0-9-]+\.itch\.io$/.test(host) || host === "www.itch.io") return null;
+    const segments = url.pathname.split("/").filter(Boolean);
+    if (segments.length !== 1 || !/^[A-Za-z0-9_-]+$/.test(segments[0])) return null;
+    return `https://${host}/${segments[0]}`;
+  } catch {
+    return null;
+  }
+}
+
 export function extractYoutubeId(url: string): string | null {
   const match = url.match(
     /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/

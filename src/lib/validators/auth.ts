@@ -39,7 +39,7 @@ export const resetPasswordSchema = z
 export const profileUpdateSchema = z.object({
   display_name: z.string().max(60, "display_name_max").optional(),
   bio: z.string().max(500, "bio_max").optional(),
-  website: z.string().url("website_invalid").optional().or(z.literal("")),
+  website: z.string().max(2048, "website_invalid").url("website_invalid").regex(/^https?:\/\//i, "website_invalid").optional().or(z.literal("")),
   twitter: z.string().max(50, "twitter_max").optional(),
   github: z.string().max(50, "github_max").optional(),
 });

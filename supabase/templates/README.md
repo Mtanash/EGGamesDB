@@ -43,3 +43,7 @@ The forgot-password flow sends users through the PKCE callback at `/api/auth/cal
 Configure custom SMTP in **Authentication → SMTP Settings**. For example, use Resend and set the sender to `EGGameDB <noreply@eggamedb.com>`. Verify `eggamedb.com` with Resend, then add the exact SPF, DKIM, and any DMARC DNS records Resend supplies to Porkbun's DNS management before enabling sending. Confirm the domain and sender are verified in Resend.
 
 Supabase's built-in email service is heavily rate-limited (only a few emails per hour) and must not be used in production. Use verified custom SMTP for production email.
+
+## App emails (studio approved)
+
+When an admin approves a studio page, the app itself emails the studio owner (`src/lib/email/studio-approved.ts`). This does not go through Supabase SMTP: set `RESEND_API_KEY` (a Resend key with sending access) and `EMAIL_FROM` (for example `EGGameDB <noreply@eggamedb.com>`, on the verified domain) in Vercel's environment variables. Without them the approval still works and the admin sees a note that no email was sent.

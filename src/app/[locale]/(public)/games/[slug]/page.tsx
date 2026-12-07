@@ -95,8 +95,9 @@ export default async function GamePage({ params }: GamePageProps) {
 
   let reviews: GameReview[] = [];
   let relatedGames: Partial<Game>[] = [];
+  let studioSlug: string | null = null;
   try {
-    const [{ data: reviewRows }, { data: relatedRows }] = await Promise.all([
+    const [{ data: reviewRows }, { data: relatedRows }, { data: studioRow }] = await Promise.all([
       supabase
         .from("game_reviews")
         .select("*, profiles(username, display_name, avatar_url)")
@@ -108,11 +109,20 @@ export default async function GamePage({ params }: GamePageProps) {
           "id, slug, title, title_ar, header_image, capsule_image, short_description, developer_name, average_rating, rating_count, genres, tags, is_free, price_usd, status"
         )
         .eq("status", "approved")
+        .eq("platform", game.platform ?? "steam")
         .neq("slug", slug)
         .limit(6),
+      // Games link to studios by name (case-insensitive); public reads see approved studios only.
+      supabase
+        .from("studios")
+        .select("slug")
+        .ilike("name", game.developer_name.replace(/[\\%_]/g, (char) => `\\${char}`))
+        .limit(1)
+        .maybeSingle(),
     ]);
     reviews = (reviewRows ?? []) as GameReview[];
     relatedGames = (relatedRows ?? []) as Partial<Game>[];
+    studioSlug = (studioRow as { slug: string } | null)?.slug ?? null;
   } catch {
     // Reviews/related are non-critical: render the game without them.
   }
@@ -162,16 +172,16 @@ export default async function GamePage({ params }: GamePageProps) {
     ...(game.publisher ? { publisher: { "@type": "Organization", name: game.publisher } } : {}),
     countryOfOrigin: { "@type": "Country", name: "Egypt" },
     inLanguage: locale === "ar" ? ["ar", "en"] : ["en", "ar"],
-    ...(game.is_free || game.price_usd !== null ? { offers: { "@type": "Offer", price: game.is_free ? 0 : game.price_usd, priceCurrency: "USD", availability: "https://schema.org/InStock", url: game.steam_url || gameUrl } } : {}),
+    ...(game.is_free || game.price_usd !== null ? { offers: { "@type": "Offer", price: game.is_free ? 0 : game.price_usd, priceCurrency: "USD", availability: "https://schema.org/InStock", url: game.steam_url || game.itch_url || gameUrl } } : {}),
     ...(game.rating_count > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: game.average_rating, ratingCount: game.rating_count, bestRating: 10, worstRating: 1 } } : {}),
-    ...(game.steam_url ? { sameAs: game.steam_url } : {}),
+    ...(game.steam_url || game.itch_url ? { sameAs: game.steam_url || game.itch_url } : {}),
   };
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "EGGameDB", item: `${SITE_URL}/${locale}` },
-      { "@type": "ListItem", position: 2, name: locale === "ar" ? "الألعاب" : "Games", item: `${SITE_URL}/${locale}/games` },
+      { "@type": "ListItem", position: 2, name: game.platform === "itch" ? (locale === "ar" ? "ألعاب itch.io" : "itch.io Games") : locale === "ar" ? "الألعاب" : "Games", item: `${SITE_URL}/${locale}/${game.platform === "itch" ? "itch" : "games"}` },
       { "@type": "ListItem", position: 3, name: localizedName, item: gameUrl },
     ],
   };
@@ -180,7 +190,7 @@ export default async function GamePage({ params }: GamePageProps) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoGameSchema).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c") }} />
-      <GameDetailClient game={game as Game} reviews={reviews ?? []} relatedGames={relatedGames} locale={locale} />
+      <GameDetailClient game={game as Game} reviews={reviews ?? []} relatedGames={relatedGames} locale={locale} studioSlug={studioSlug} />
     </>
   );
 }

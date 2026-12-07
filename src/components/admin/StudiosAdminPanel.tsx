@@ -137,12 +137,29 @@ export function StudiosAdminPanel({ initialStudios, tableMissing, initialGameCou
 
   const review = async (row: StudioRow, status: "approved" | "rejected", note: string | null) => {
     setReviewingId(row.id);
-    const { data, error } = await supabase.from("studios").update({ status, review_note: note }).eq("id", row.id).select("*").single();
+    let body: { studio?: StudioRow; emailSent?: boolean; emailAttempted?: boolean; error?: string } = {};
+    try {
+      const res = await fetch(`/api/admin/studios/${row.id}/review`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, note }),
+      });
+      body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.studio) throw new Error(body.error || t("studios.review_failed"));
+    } catch (error) {
+      setReviewingId(null);
+      toast.error(error instanceof Error ? error.message : t("studios.review_failed"));
+      return;
+    }
     setReviewingId(null);
-    if (error) { toast.error(error.message); return; }
-    setStudios((prev) => prev.map((item) => (item.id === row.id ? (data as StudioRow) : item)));
+    const saved = body.studio;
+    setStudios((prev) => prev.map((item) => (item.id === row.id ? saved : item)));
     setRejecting(null);
     toast.success(status === "approved" ? t("studios.approved_toast") : t("studios.rejected_toast"));
+    if (body.emailAttempted) {
+      if (body.emailSent) toast.success(t("studios.email_sent"));
+      else toast.error(t("studios.email_failed"));
+    }
   };
 
   const handleDelete = async (row: StudioRow) => {

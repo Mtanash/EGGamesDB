@@ -14,6 +14,8 @@ interface GamesGridProps {
   currentPage: number;
   pageSize: number;
   filters: Pick<GameFilters, "search" | "genre" | "tag" | "sortBy">;
+  /** Shown instead of "no results" when the catalog itself is empty and no filter is active. */
+  emptyMessage?: string;
 }
 
 function pageClasses(isActive: boolean, isDisabled = false) {
@@ -34,11 +36,20 @@ export function GamesGrid({
   currentPage,
   pageSize,
   filters,
+  emptyMessage,
 }: GamesGridProps) {
   const t = useTranslations("games");
   const pathname = usePathname();
 
   if (!games.length) {
+    const filtered = Boolean(filters.search || filters.genre || filters.tag);
+    if (emptyMessage && !filtered && currentPage === 1) {
+      return (
+        <div className="border border-eg-border bg-eg-card px-4 py-10 text-center">
+          <p className="text-sm text-eg-text-sub">{emptyMessage}</p>
+        </div>
+      );
+    }
     return (
       <div className="border border-eg-border bg-eg-card px-4 py-10 text-center">
         <p className="text-sm font-medium text-eg-heading">{t("no_results")}</p>

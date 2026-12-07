@@ -50,14 +50,19 @@ export function steamDataToGameFields(data: SteamGameData) {
       path_full: s.path_full,
       path_thumbnail: s.path_thumbnail,
     })) ?? [],
-    videos: data.movies?.map((m) => ({
-      id: String(m.id),
-      name: m.name,
-      youtube_id: null,
-      mp4_url: m.mp4?.max ?? m.mp4?.["480"] ?? null,
-      webm_url: m.webm?.max ?? m.webm?.["480"] ?? null,
-      thumbnail: m.thumbnail,
-    })) ?? [],
+    // Newer Steam trailers come only as HLS/DASH streams; older ones also have MP4/WebM.
+    videos: (data.movies ?? [])
+      .map((m) => ({
+        id: String(m.id),
+        name: m.name,
+        youtube_id: null,
+        vimeo_id: null,
+        mp4_url: m.mp4?.max ?? m.mp4?.["480"] ?? null,
+        webm_url: m.webm?.max ?? m.webm?.["480"] ?? null,
+        hls_url: m.hls_h264 ?? null,
+        thumbnail: m.thumbnail ?? null,
+      }))
+      .filter((v) => v.mp4_url || v.webm_url || v.hls_url),
     genres: data.genres?.map((g) => g.description) ?? [],
     tags: data.categories?.map((c) => c.description) ?? [],
     release_date: data.release_date?.date

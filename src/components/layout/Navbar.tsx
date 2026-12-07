@@ -68,6 +68,7 @@ export function Navbar({ locale }: { locale: string }) {
   const primaryLinks = [
     { href: "/store", label: t("store") },
     { href: "/games", label: t("games") },
+    { href: "/itch", label: t("itch") },
     { href: "/developers", label: t("developers") },
     { href: "/about", label: t("about") },
   ];
@@ -78,6 +79,7 @@ export function Navbar({ locale }: { locale: string }) {
     { href: "/games?sort=average_rating", label: t("top_rated") },
     { href: "/games?sort=view_count", label: t("most_viewed") },
     { href: "/games", label: t("browse_all") },
+    { href: "/itch", label: t("itch") },
   ];
 
   const isActive = (href: string) => {

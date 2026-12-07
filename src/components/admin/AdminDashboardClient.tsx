@@ -14,8 +14,10 @@ import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/lib/hooks/useCarousel";
 import { StudiosAdminPanel } from "@/components/admin/StudiosAdminPanel";
+import { ClaimsAdminPanel, type AdminClaimRow } from "@/components/admin/ClaimsAdminPanel";
 import type { StudioRow } from "@/lib/validators/studio";
 import {
+  BadgeCheck,
   Building2,
   LayoutDashboard,
   Gamepad2,
@@ -52,9 +54,11 @@ interface AdminDashboardClientProps {
   studiosTableMissing: boolean;
   studioGameCounts: Record<string, number>;
   studioSuggestions: string[];
+  claims: AdminClaimRow[];
+  claimsTableMissing: boolean;
 }
 
-type AdminTab = "overview" | "games" | "reports" | "users" | "messages" | "reviews" | "studios";
+type AdminTab = "overview" | "games" | "reports" | "users" | "messages" | "reviews" | "studios" | "claims";
 
 const statCards = (stats: AdminStats, t: (key: string) => string) => [
   { icon: Gamepad2, label: t("total_games"), value: stats.total_games },
@@ -82,6 +86,8 @@ export function AdminDashboardClient({
   studiosTableMissing,
   studioGameCounts,
   studioSuggestions,
+  claims,
+  claimsTableMissing,
 }: AdminDashboardClientProps) {
   const t = useTranslations("admin");
   const tr = useTranslations("reports");
@@ -243,6 +249,7 @@ export function AdminDashboardClient({
     { key: "messages" as const, icon: Mail, label: t("tabs.messages", { count: messages.length }) },
     { key: "users" as const, icon: Users, label: t("tabs.users") },
     { key: "studios" as const, icon: Building2, label: t("tabs.studios", { count: studiosTableMissing ? 0 : initialStudios.length }) },
+    { key: "claims" as const, icon: BadgeCheck, label: t("tabs.claims", { count: claims.filter((claim) => claim.status === "pending").length }) },
   ];
 
   const entryMotion = { initial: false, animate: { opacity: 1, y: 0 } };
@@ -455,6 +462,8 @@ export function AdminDashboardClient({
               )}
             </section>
           )}
+
+          {activeTab === "claims" && <ClaimsAdminPanel initialClaims={claims} tableMissing={claimsTableMissing} locale={locale} />}
 
           {activeTab === "studios" && (
             <StudiosAdminPanel

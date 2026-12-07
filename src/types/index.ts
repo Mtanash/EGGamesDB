@@ -2,6 +2,8 @@ export type UserRole = "user" | "contributor" | "admin" | "super_admin";
 export type GameStatus = "pending" | "approved" | "rejected" | "draft";
 export type Locale = "en" | "ar";
 export type AccountType = "player" | "studio";
+/** Where a game is published. Steam and itch.io games are listed in separate catalogs (migration 017). */
+export type GamePlatform = "steam" | "itch";
 
 export interface Profile {
   id: string;
@@ -30,8 +32,12 @@ export interface Game {
   short_description_ar: string | null;
   long_description: string;
   long_description_ar: string | null;
+  /** Added by migration 017; treat a missing value as "steam". */
+  platform?: GamePlatform;
   steam_app_id: string | null;
   steam_url: string | null;
+  /** itch.io page, e.g. https://studio.itch.io/game. Only for platform "itch". */
+  itch_url?: string | null;
   header_image: string | null;
   capsule_image: string | null;
   screenshots: Screenshot[];
@@ -39,7 +45,8 @@ export interface Game {
   tags: string[];
   genres: string[];
   release_date: string | null;
-  developer_id: string;
+  /** The account that owns the listing. Null for games the site added, until the developer claims them. */
+  developer_id: string | null;
   developer_name: string;
   publisher: string | null;
   status: GameStatus;
@@ -74,6 +81,8 @@ export interface Video {
   vimeo_id: string | null;
   mp4_url: string | null;
   webm_url: string | null;
+  /** HLS stream (.m3u8). Newer Steam trailers only ship as HLS/DASH. */
+  hls_url?: string | null;
   thumbnail: string | null;
 }
 
@@ -150,6 +159,7 @@ export interface SteamGameData {
     thumbnail: string;
     webm?: { 480: string; max: string };
     mp4?: { 480: string; max: string };
+    hls_h264?: string;
   }>;
   genres: Array<{ id: string; description: string }>;
   categories: Array<{ id: number; description: string }>;
@@ -192,4 +202,21 @@ export interface AdminStats {
   total_users: number;
   total_reviews: number;
   open_reports: number;
+}
+
+export type GameClaimStatus = "pending" | "approved" | "rejected";
+
+/** A studio account asking for a listed game to move into its account (migration 017). */
+export interface GameClaim {
+  id: string;
+  game_id: string;
+  claimant_id: string;
+  role_at_studio: string;
+  proof: string;
+  contact_email: string | null;
+  status: GameClaimStatus;
+  review_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
 }

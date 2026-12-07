@@ -38,9 +38,11 @@ interface GameDetailClientProps {
   reviews: GameReview[];
   relatedGames: Partial<Game>[];
   locale: string;
+  /** Slug of the approved studio page matching game.developer_name, if any. */
+  studioSlug?: string | null;
 }
 
-export function GameDetailClient({ game, reviews, relatedGames, locale }: GameDetailClientProps) {
+export function GameDetailClient({ game, reviews, relatedGames, locale, studioSlug }: GameDetailClientProps) {
   const t = useTranslations("games");
   const th = useTranslations("home");
   const { profile } = useAuthStore();
@@ -55,8 +57,13 @@ export function GameDetailClient({ game, reviews, relatedGames, locale }: GameDe
   const positive = reviews.filter((review) => review.rating >= 6).length;
   const reviewPct = reviews.length ? Math.round((positive / reviews.length) * 100) : null;
   const capsule = game.capsule_image || game.header_image;
-  const developerName = game.profiles?.display_name || game.developer_name;
-  const developerHref = game.profiles?.username ? `/developers/${game.profiles.username}` : null;
+  // The studio named on the listing, not the account that uploaded it (an admin
+  // may have added the game for the studio).
+  const developerName = game.developer_name || game.profiles?.display_name || "";
+  const developerHref = studioSlug ? `/developers/studio/${studioSlug}` : null;
+  const isItch = game.platform === "itch";
+  // Steam and itch.io have separate catalogs; links go back to the game's own one.
+  const catalogPath = isItch ? "/itch" : "/games";
   // Demo listings are static: no view/review/report database writes for them.
   const demo = isDemoGame(game);
 
@@ -84,14 +91,14 @@ export function GameDetailClient({ game, reviews, relatedGames, locale }: GameDe
             EGGameDB
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href="/games" className="transition-colors hover:text-eg-blue">
-            {t("all_games")}
+          <Link href={catalogPath} className="transition-colors hover:text-eg-blue">
+            {isItch ? t("itch_title") : t("all_games")}
           </Link>
           {game.genres?.[0] && (
             <>
               <span aria-hidden="true">/</span>
               <Link
-                href={`/games?genre=${encodeURIComponent(game.genres?.[0])}`}
+                href={`${catalogPath}?genre=${encodeURIComponent(game.genres?.[0])}`}
                 className="transition-colors hover:text-eg-blue"
               >
                 {genreLabel(game.genres?.[0])}
@@ -151,12 +158,12 @@ export function GameDetailClient({ game, reviews, relatedGames, locale }: GameDe
                   <p className="mb-1.5 text-[11px] text-eg-muted">{t("tags")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {game.genres.map((genre) => (
-                      <Link key={genre} href={`/games?genre=${encodeURIComponent(genre)}`}>
+                      <Link key={genre} href={`${catalogPath}?genre=${encodeURIComponent(genre)}`}>
                         <Badge variant="outline">{genreLabel(genre)}</Badge>
                       </Link>
                     ))}
                     {game.tags.slice(0, 8).map((tag) => (
-                      <Link key={tag} href={`/games?tag=${encodeURIComponent(tag)}`}>
+                      <Link key={tag} href={`${catalogPath}?tag=${encodeURIComponent(tag)}`}>
                         <Badge>{tag}</Badge>
                       </Link>
                     ))}
@@ -174,7 +181,17 @@ export function GameDetailClient({ game, reviews, relatedGames, locale }: GameDe
             <GamePrice game={game} className="text-base font-semibold" />
           </div>
 
-          {game.steam_url && (
+          {isItch && game.itch_url && (
+            <a href={game.itch_url} target="_blank" rel="noopener noreferrer">
+              <Button variant="success" className="gap-1.5">
+                <ShoppingCart size={15} aria-hidden="true" />
+                {game.is_free ? t("view_on_itch") : t("buy_on_itch")}
+                <ExternalLink size={13} aria-hidden="true" />
+              </Button>
+            </a>
+          )}
+
+          {!isItch && game.steam_url && (
             <a href={game.steam_url} target="_blank" rel="noopener noreferrer">
               <Button variant="success" className="gap-1.5">
                 <ShoppingCart size={15} aria-hidden="true" />
@@ -194,6 +211,15 @@ export function GameDetailClient({ game, reviews, relatedGames, locale }: GameDe
             {!demo && <ReportGameDialog gameId={game.id} profile={profile} isDemo={demo} />}
           </div>
         </div>
+
+        {!demo && (!profile || game.developer_id !== profile.id) && (
+          <p className="mt-3 text-xs text-eg-muted">
+            {t("claim_prompt")}{" "}
+            <Link href={`/claim?game=${encodeURIComponent(game.slug)}`} className="text-eg-gold hover:underline">
+              {t("claim_link")}
+            </Link>
+          </p>
+        )}
 
         {/* Long-form content and metadata */}
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -286,7 +312,7 @@ export function GameDetailClient({ game, reviews, relatedGames, locale }: GameDe
                   label={t("views")}
                   value={<span className="text-eg-text-sub">{formatNumber(game.view_count, locale)}</span>}
                 />
-                {game.profiles?.website && (
+                {!studioSlug && game.profiles?.website && (
                   <MetaRow
                     icon={<Globe size={12} aria-hidden="true" />}
                     label={t("website")}
@@ -314,7 +340,7 @@ export function GameDetailClient({ game, reviews, relatedGames, locale }: GameDe
                   {game.genres.map((genre) => (
                     <li key={genre}>
                       <Link
-                        href={`/games?genre=${encodeURIComponent(genre)}`}
+                        href={`${catalogPath}?genre=${encodeURIComponent(genre)}`}
                         className="text-xs text-eg-text-sub transition-colors hover:text-eg-blue"
                       >
                         {genreLabel(genre)}

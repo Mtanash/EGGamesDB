@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
-import { AtSign, Code2, Lock, Mail } from "lucide-react";
+import { AtSign, BadgeCheck, Code2, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Link } from "@/i18n/navigation";
@@ -92,6 +92,20 @@ export default function ContactPage() {
             </li>
           ))}
         </ul>
+
+        <section className="mt-6 max-w-2xl border border-eg-gold/40 bg-eg-gold/5 p-4">
+          <h2 className="flex items-center gap-2 text-[13px] font-semibold text-eg-heading">
+            <BadgeCheck size={14} className="text-eg-gold" aria-hidden="true" />
+            {t("claim_title")}
+          </h2>
+          <p className="mt-1.5 text-xs leading-5 text-eg-text-sub">{t("claim_desc")}</p>
+          <Link
+            href="/claim"
+            className="mt-3 inline-flex h-8 items-center rounded-sm bg-eg-gold px-3 text-xs font-semibold text-eg-darker transition-colors hover:bg-eg-accent-hover"
+          >
+            {t("claim_button")}
+          </Link>
+        </section>
 
         <div className="mt-6 max-w-2xl border border-eg-border bg-eg-card p-4">
           <h2 className="mb-4 text-[13px] font-semibold text-eg-heading">{t("form_title")}</h2>

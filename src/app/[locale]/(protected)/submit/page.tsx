@@ -5,6 +5,7 @@ import { GameSubmissionForm } from "@/components/games/GameSubmissionForm";
 
 interface SubmitPageProps {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ platform?: string }>;
 }
 
 export async function generateMetadata({ params }: SubmitPageProps) {
@@ -13,8 +14,10 @@ export async function generateMetadata({ params }: SubmitPageProps) {
   return { title: t("title") };
 }
 
-export default async function SubmitPage({ params }: SubmitPageProps) {
+export default async function SubmitPage({ params, searchParams }: SubmitPageProps) {
   const { locale } = await params;
+  // /submit?platform=itch opens the form on the itch.io option (linked from the itch.io page).
+  const defaultPlatform = (await searchParams).platform === "itch" ? "itch" : "steam";
   const t = await getTranslations({ locale, namespace: "submission" });
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -29,7 +32,7 @@ export default async function SubmitPage({ params }: SubmitPageProps) {
   return (
     <div className="min-h-screen">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-        {canSubmit ? <GameSubmissionForm locale={locale} defaultDeveloperName={ownStudio?.name ?? undefined} /> : (
+        {canSubmit ? <GameSubmissionForm locale={locale} defaultDeveloperName={ownStudio?.name ?? undefined} defaultPlatform={defaultPlatform} /> : (
           <section className="border border-eg-border bg-eg-card p-6">
             <h1 className="text-2xl font-black text-eg-heading">{t("developer_only")}</h1>
             <p className="mt-2 text-eg-text-sub">{t("studio_only_desc")}</p>

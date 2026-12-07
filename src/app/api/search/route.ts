@@ -48,6 +48,12 @@ function escapeIlike(input: string): string {
   return input.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
 }
 
+// Values inside a PostgREST `or()` filter must be double-quoted, or commas,
+// parentheses and dots in the query would add extra filter conditions.
+function orValue(pattern: string): string {
+  return `"${pattern.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
 function wordsStartWith(value: string | null, query: string): boolean {
   if (!value) return false;
   const words = value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -111,14 +117,14 @@ export async function GET(request: NextRequest) {
         .from("games")
         .select(SEARCH_COLUMNS)
         .eq("status", "approved")
-        .or(`title.ilike.${escaped}%,title_ar.ilike.${escaped}%`)
+        .or(`title.ilike.${orValue(`${escaped}%`)},title_ar.ilike.${orValue(`${escaped}%`)}`)
         .order("title", { ascending: true })
         .limit(MAX_RESULTS),
       supabase
         .from("games")
         .select(SEARCH_COLUMNS)
         .eq("status", "approved")
-        .or(`title.ilike.% ${escaped}%,title_ar.ilike.% ${escaped}%`)
+        .or(`title.ilike.${orValue(`% ${escaped}%`)},title_ar.ilike.${orValue(`% ${escaped}%`)}`)
         .order("title", { ascending: true })
         .limit(MAX_RESULTS * 2),
     ]);

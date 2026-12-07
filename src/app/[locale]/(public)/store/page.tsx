@@ -36,6 +36,7 @@ export default async function HomePage({ params }: HomeProps) {
         .from("games")
         .select("*, profiles!games_developer_id_fkey(*)")
         .eq("status", "approved")
+        .eq("platform", "steam")
         .not("spotlight_at", "is", null)
         .order("spotlight_at", { ascending: false })
         .limit(1)
@@ -44,12 +45,14 @@ export default async function HomePage({ params }: HomeProps) {
         .from("games")
         .select("*")
         .eq("status", "approved")
+        .eq("platform", "steam")
         .order("average_rating", { ascending: false })
         .limit(8),
       supabase
         .from("games")
         .select("*")
         .eq("status", "approved")
+        .eq("platform", "steam")
         .order("created_at", { ascending: false })
         .limit(8),
     ]);

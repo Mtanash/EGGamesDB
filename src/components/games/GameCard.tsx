@@ -173,6 +173,12 @@ export function GameCard({ game, locale = "en", variant = "default", className }
             <Badge variant={game.status === "pending" ? "blue" : "red"}>{game.status}</Badge>
           </span>
         )}
+        {/* Studio and profile pages list both stores, so itch.io games are labelled. */}
+        {game.platform === "itch" && (
+          <span className="absolute end-2 top-2">
+            <Badge variant="outline" className="bg-black/70 text-white">itch.io</Badge>
+          </span>
+        )}
       </div>
       <div className="p-3">
         <h3 className="truncate text-[13px] font-semibold text-eg-heading transition-colors group-hover:text-eg-blue">

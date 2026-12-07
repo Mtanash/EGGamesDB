@@ -5,7 +5,7 @@ import { createServerClient } from "@supabase/ssr";
 
 const intlMiddleware = createMiddleware(routing);
 
-const PROTECTED_PATHS = ["/submit", "/profile", "/dashboard"];
+const PROTECTED_PATHS = ["/submit", "/profile", "/dashboard", "/claim"];
 const ADMIN_PATHS = ["/admin"];
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";

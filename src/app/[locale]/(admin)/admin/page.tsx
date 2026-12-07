@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import { redirect } from "next/navigation";
 import { studioKey, type StudioRow } from "@/lib/validators/studio";
+import type { AdminClaimRow } from "@/components/admin/ClaimsAdminPanel";
 
 interface AdminPageProps {
   params: Promise<{ locale: string }>;
@@ -85,8 +86,26 @@ export default async function AdminPage({ params }: AdminPageProps) {
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
     .map((entry) => entry.name);
 
+  // Game claims (migration 017). A missing table is reported as a notice in the panel.
+  const { data: claimRows, error: claimsError } = await supabase
+    .from("game_claims")
+    .select("*, games(title, slug, developer_name, developer_id), claimant:profiles!game_claims_claimant_id_fkey(username, display_name)")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  const ownerIds = [...new Set((claimRows ?? []).map((row) => row.games?.developer_id).filter((id): id is string => !!id))];
+  const { data: ownerProfiles } = ownerIds.length
+    ? await supabase.from("profiles").select("id, username, display_name").in("id", ownerIds)
+    : { data: [] as { id: string; username: string; display_name: string | null }[] };
+  const ownersById = new Map((ownerProfiles ?? []).map((owner) => [owner.id, owner]));
+  const claims = ((claimRows ?? []) as Omit<AdminClaimRow, "owner">[]).map((row) => ({
+    ...row,
+    owner: row.games?.developer_id ? ownersById.get(row.games.developer_id) ?? null : null,
+  }));
+
   return (
     <AdminDashboardClient
+      claims={claims}
+      claimsTableMissing={!!claimsError}
       studios={(studioRows ?? []) as StudioRow[]}
       studiosTableMissing={!!studioError}
       studioGameCounts={studioGameCounts}

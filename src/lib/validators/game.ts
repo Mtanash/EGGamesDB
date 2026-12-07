@@ -1,16 +1,40 @@
 import { z } from "zod";
+import { normalizeItchUrl } from "@/lib/utils";
 
 const optionalText = z.preprocess((value) => value == null || value === "" ? undefined : value, z.string().optional());
-const steamImageUrl = z.string().url().refine((value) => {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && ["cdn.akamai.steamstatic.com", "shared.akamai.steamstatic.com", "steamcdn-a.akamaihd.net", "store.steampowered.com"].includes(url.hostname);
-  } catch {
-    return false;
-  }
-}, "Must be a secure Steam image URL");
+const IMAGE_HOSTS = ["cdn.akamai.steamstatic.com", "shared.akamai.steamstatic.com", "steamcdn-a.akamaihd.net", "store.steampowered.com", "img.itch.zone"];
+const VIDEO_HOSTS = ["video.akamai.steamstatic.com", "video.fastly.steamstatic.com", "cdn.akamai.steamstatic.com", "steamcdn-a.akamaihd.net"];
+const THUMBNAIL_HOSTS = [...IMAGE_HOSTS, "i.ytimg.com", "img.youtube.com"];
+
+function httpsUrlOn(hosts: string[], message: string) {
+  return z.string().url().max(2048).refine((value) => {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" && hosts.includes(url.hostname);
+    } catch {
+      return false;
+    }
+  }, message);
+}
+
+/** Images imported from Steam or itch.io. */
+const gameImageUrl = httpsUrlOn(IMAGE_HOSTS, "Must be a secure Steam or itch.io image URL");
+const nullable = <T extends z.ZodTypeAny>(schema: T) => z.preprocess((value) => value === "" || value === undefined ? null : value, schema.nullable());
+
+const videoSchema = z.object({
+  id: z.string().max(100),
+  name: z.string().max(200),
+  youtube_id: nullable(z.string().regex(/^[A-Za-z0-9_-]{11}$/)),
+  vimeo_id: nullable(z.string().regex(/^\d{1,15}$/)),
+  mp4_url: nullable(httpsUrlOn(VIDEO_HOSTS, "Must be a Steam video URL")),
+  webm_url: nullable(httpsUrlOn(VIDEO_HOSTS, "Must be a Steam video URL")),
+  hls_url: nullable(httpsUrlOn(VIDEO_HOSTS, "Must be a Steam video URL")),
+  thumbnail: nullable(httpsUrlOn(THUMBNAIL_HOSTS, "Must be a Steam, itch.io or YouTube image URL")),
+});
 
 export const gameSubmissionSchema = z.object({
+  platform: z.enum(["steam", "itch"]),
+  itch_url: z.preprocess((value) => value == null || value === "" ? undefined : value, z.string().optional()),
   title: z.string().min(1, "Title is required").max(200),
   title_ar: z.preprocess((value) => value == null || value === "" ? undefined : value, z.string().max(200).optional()),
   short_description: z.string().min(10, "At least 10 characters").max(500),
@@ -26,9 +50,19 @@ export const gameSubmissionSchema = z.object({
   publisher: z.preprocess((value) => value == null || value === "" ? undefined : value, z.string().max(100).optional()),
   is_free: z.boolean(),
   price_usd: z.preprocess((value) => (typeof value === "number" && Number.isNaN(value)) || value === "" || value == null ? undefined : value, z.number().min(0).optional()),
-  header_image: z.preprocess((value) => value == null || value === "" ? undefined : value, steamImageUrl.optional()),
-  capsule_image: z.preprocess((value) => value == null || value === "" ? undefined : value, steamImageUrl.optional()),
-  screenshots: z.array(z.object({ id: z.string().optional(), path_thumbnail: steamImageUrl, path_full: steamImageUrl })).max(20).optional(),
+  header_image: z.preprocess((value) => value == null || value === "" ? undefined : value, gameImageUrl.optional()),
+  capsule_image: z.preprocess((value) => value == null || value === "" ? undefined : value, gameImageUrl.optional()),
+  screenshots: z.array(z.object({ id: z.string().optional(), path_thumbnail: gameImageUrl, path_full: gameImageUrl })).max(20).optional(),
+  videos: z.array(videoSchema).max(10).optional(),
+}).superRefine((data, ctx) => {
+  // Steam and itch.io games live in separate catalogs, so each needs its own store link.
+  if (data.platform === "itch") {
+    if (!data.itch_url || !normalizeItchUrl(data.itch_url)) {
+      ctx.addIssue({ code: "custom", path: ["itch_url"], message: "Enter the itch.io page, like https://creator.itch.io/game" });
+    }
+  } else if (data.itch_url) {
+    ctx.addIssue({ code: "custom", path: ["itch_url"], message: "Steam games do not take an itch.io link" });
+  }
 });
 
 export const reviewSchema = z.object({

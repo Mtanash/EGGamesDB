@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
 import { gameSubmissionSchema } from "@/lib/validators/game";
-import { sanitizeGameDescription } from "@/lib/security/sanitize-html";
+import { gameFieldsFromSubmission } from "@/lib/game-fields";
 import { isAllowedStateChangeOrigin } from "@/lib/security/request";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
 
@@ -47,31 +47,19 @@ export async function POST(req: NextRequest) {
     .from("games")
     .insert({
       slug,
-      title: data.title,
-      title_ar: data.title_ar,
-      short_description: data.short_description,
-      short_description_ar: data.short_description_ar,
-      long_description: sanitizeGameDescription(data.long_description),
-      long_description_ar: sanitizeGameDescription(data.long_description_ar),
-      steam_app_id: data.steam_app_id || null,
-      steam_url: data.steam_url || null,
-      tags: data.tags,
-      genres: data.genres,
-      release_date: data.release_date || null,
+      ...gameFieldsFromSubmission(data),
       developer_id: user.id,
-      developer_name: data.developer_name,
-      publisher: data.publisher || null,
-      is_free: data.is_free,
-      price_usd: data.price_usd ?? null,
-      header_image: data.header_image ?? null,
-      capsule_image: data.capsule_image ?? null,
-      screenshots: data.screenshots ?? [],
       status: isDraft ? "draft" : "pending",
     })
     .select()
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    // 23505 = unique violation: this Steam app or itch.io page is already listed.
+    if (error.code === "23505") return NextResponse.json({ error: "This game is already listed on EGGameDB." }, { status: 409 });
+    console.error("Game save failed", error.code, error.message);
+    return NextResponse.json({ error: "Could not save the game. Try again." }, { status: 500 });
+  }
 
   return NextResponse.json({ game }, { status: 201 });
 }

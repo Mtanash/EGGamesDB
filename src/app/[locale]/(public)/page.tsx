@@ -57,6 +57,7 @@ export default async function LandingPage({ params }: LandingPageProps) {
       .from("games")
       .select("*")
       .eq("status", "approved")
+        .eq("platform", "steam")
       .order("created_at", { ascending: false })
       .limit(4);
 

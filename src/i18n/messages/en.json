@@ -21,7 +21,9 @@
     "login_title": "Login",
     "register_title": "Create Account",
     "verify_title": "Verify Email",
-    "private_description": "Account access for EGGameDB, the Egyptian games database."
+    "private_description": "Account access for EGGameDB, the Egyptian games database.",
+    "itch_title": "itch.io Games Made in Egypt",
+    "itch_description": "Browse indie games by Egyptian developers published on itch.io, listed separately from Steam games."
   },
   "nav": {
     "home": "Home",
@@ -59,7 +61,8 @@
       "contributor": "Studio",
       "admin": "Admin",
       "super_admin": "Super admin"
-    }
+    },
+    "itch": "itch.io"
   },
   "home": {
     "hero_title": "Egyptian Games",
@@ -211,7 +214,16 @@
     "slide_label": "Slide {index} of {total}",
     "carousel_label": "Image carousel of {title}",
     "pause_slideshow": "Pause slideshow",
-    "play_slideshow": "Play slideshow"
+    "play_slideshow": "Play slideshow",
+    "itch_title": "itch.io Games",
+    "itch_subtitle": "Egyptian indie games published on itch.io",
+    "itch_cta_text": "Made a game on itch.io? Studio accounts can add it here.",
+    "itch_cta_button": "Add your itch.io game",
+    "itch_empty": "No itch.io games yet. Be the first studio to add one.",
+    "view_on_itch": "Play on itch.io",
+    "buy_on_itch": "Buy on itch.io",
+    "claim_prompt": "Made this game?",
+    "claim_link": "Claim it for your studio account"
   },
   "demo": {
     "notice": "Demo catalog: sample listings are shown while the database is empty. Real approved games replace them automatically.",
@@ -366,7 +378,8 @@
       "reports": "Reports ({count})",
       "messages": "Messages ({count})",
       "users": "Users",
-      "studios": "Studios ({count})"
+      "studios": "Studios ({count})",
+      "claims": "Game claims ({count})"
     },
     "studios": {
       "title": "Studios",
@@ -440,7 +453,10 @@
         "rejected": "Rejected",
         "approved": "Live"
       },
-      "owned": "Studio account"
+      "owned": "Studio account",
+      "review_failed": "Could not update the studio. Try again.",
+      "email_sent": "The studio owner was emailed that their page is approved.",
+      "email_failed": "Approved, but the email to the studio owner could not be sent. Check RESEND_API_KEY and EMAIL_FROM."
     },
     "recent_pending": "Recent pending games",
     "recent_users": "Recent users",
@@ -509,7 +525,39 @@
     "toast_spotlight_removed": "Spotlight removed.",
     "toast_game_approved": "Game approved.",
     "toast_game_rejected": "Game rejected.",
-    "toast_promoted": "User promoted to {role}."
+    "toast_promoted": "User promoted to {role}.",
+    "claims": {
+      "label": "Ownership",
+      "title": "Game claims",
+      "desc": "Developers asking for a listed game to move into their studio account. Check the proof before approving; approval moves the game, and its studio page if nobody owns it.",
+      "none": "No open claims.",
+      "claimant": "Account",
+      "email": "Account email",
+      "role": "Role at the studio",
+      "current_owner": "Current owner",
+      "no_owner": "Nobody (listed by the site)",
+      "unknown": "Deleted account",
+      "game_removed": "Game removed",
+      "approve": "Approve and move game",
+      "reject": "Reject",
+      "reject_note": "Reason (sent to the developer)",
+      "reject_send": "Send rejection",
+      "cancel": "Cancel",
+      "reason_required": "Write a reason first.",
+      "approved": "Claim approved. The game is now in their account.",
+      "approved_with_studio": "Claim approved. The game and its studio page are now in their account.",
+      "rejected": "Claim rejected.",
+      "auto_rejected": "Another claim for this game was approved.",
+      "email_sent": "The developer was emailed.",
+      "email_failed": "Saved, but the email could not be sent. Check RESEND_API_KEY and EMAIL_FROM.",
+      "failed": "Could not update the claim. Try again.",
+      "history": "Reviewed claims",
+      "status": {
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "table_missing": "Run migration 017 to enable game claims."
+    }
   },
   "developer": {
     "eyebrow": "Studio workspace",
@@ -603,7 +651,7 @@
   },
   "submission": {
     "title": "Submit a Game",
-    "intro": "Fill in the details about your game or import from Steam.",
+    "intro": "Fill in the details about your game, or import them from Steam or itch.io.",
     "steam_import": "Import from Steam",
     "steam_id_label": "Steam App ID or Store URL",
     "steam_id_placeholder": "e.g. 1234567 or https://store.steampowered.com/app/1234567",
@@ -649,7 +697,21 @@
     "capsule_preview": "Game capsule preview",
     "screenshot_preview": "Game screenshot {index}",
     "studio_only_desc": "Switch to a studio account from your profile settings to publish games. It is instant, no approval needed.",
-    "go_profile": "Go to profile settings"
+    "go_profile": "Go to profile settings",
+    "platform": "Where is your game published?",
+    "platform_steam": "Steam",
+    "platform_steam_hint": "Listed in the Steam catalog",
+    "platform_itch": "itch.io",
+    "platform_itch_hint": "Listed in the separate itch.io catalog",
+    "itch_import": "Import from itch.io",
+    "itch_url_label": "itch.io game page",
+    "itch_url_placeholder": "https://yourname.itch.io/your-game",
+    "fetch_itch": "Fetch from itch.io",
+    "itch_import_success": "Game data imported from itch.io!",
+    "itch_import_error": "Could not fetch the itch.io page. Please fill in manually.",
+    "invalid_itch": "Enter an itch.io game link like https://yourname.itch.io/your-game",
+    "videos_imported": "{count, plural, =1 {1 trailer imported} other {# trailers imported}}",
+    "already_listed": "This game is already listed on EGGameDB."
   },
   "developers": {
     "title": "Egyptian Developers",
@@ -768,7 +830,10 @@
     "message_placeholder": "Your message...",
     "send": "Send Message",
     "login_toast": "Please login to send a message",
-    "success_toast": "Message sent! The admins will get back to you soon."
+    "success_toast": "Message sent! The admins will get back to you soon.",
+    "claim_title": "Claim a game",
+    "claim_desc": "Are you the developer of a game listed on EGGameDB? Ask for it to be added to your studio account. We check every claim and reply by email.",
+    "claim_button": "Claim a game"
   },
   "privacy": {
     "meta_title": "Privacy Policy",
@@ -961,5 +1026,46 @@
     "saved_pending": "Saved. An admin will review your studio page.",
     "saved_live": "Saved. Your changes are live.",
     "duplicate_name": "Another studio already uses this name."
+  },
+  "claim": {
+    "title": "Claim a game",
+    "intro": "If you made a game that is listed on EGGameDB, ask for it to be moved into your studio account. An admin checks your proof and you get an email with the answer.",
+    "studio_required_title": "A studio account is needed",
+    "studio_required_desc": "Only studio accounts can own games. Switch your account to a studio account in your profile, then come back.",
+    "go_profile": "Go to profile",
+    "game": "Game",
+    "search_game": "Search by game or developer name",
+    "no_match": "No listed game matches. If your game is not listed yet, submit it instead.",
+    "change": "Change",
+    "role": "Your role at the studio",
+    "role_placeholder": "e.g. Founder, lead developer",
+    "proof": "How can we verify you made it?",
+    "proof_placeholder": "Links that prove it, e.g. your Steam developer page or itch.io account, your studio website, or a post on the studio's social media mentioning EGGameDB. You can also email us from the studio's domain.",
+    "privacy_note": "Admins will see your account name and email to contact you about this claim.",
+    "send": "Send claim",
+    "sent": "Claim sent. We will email you when it is reviewed.",
+    "pick_game": "Pick the game first.",
+    "role_required": "Write your role at the studio.",
+    "proof_too_short": "Add a little more proof (at least 20 characters).",
+    "my_claims": "Your claims",
+    "no_claims": "You have not sent any claims yet.",
+    "withdraw": "Withdraw",
+    "confirm_withdraw": "Withdraw this claim?",
+    "help_prefix": "Questions about a claim?",
+    "help_link": "Contact us",
+    "status": {
+      "pending": "Waiting for review",
+      "approved": "Approved",
+      "rejected": "Not approved"
+    },
+    "errors": {
+      "studio_required": "Only studio accounts can claim games.",
+      "already_yours": "This game is already in your account.",
+      "already_pending": "You already have an open claim for this game.",
+      "too_many_open": "You have 5 open claims. Wait for a reply before sending more.",
+      "not_found": "That game is not listed.",
+      "invalid": "Check the form and try again.",
+      "failed": "Could not send the claim. Try again."
+    }
   }
 }
