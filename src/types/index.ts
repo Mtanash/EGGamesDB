@@ -45,6 +45,8 @@ export interface Game {
   tags: string[];
   genres: string[];
   release_date: string | null;
+  /** Set by the developer: the game is announced but not out yet. */
+  coming_soon: boolean;
   /** The account that owns the listing. Null for games the site added, until the developer claims them. */
   developer_id: string | null;
   developer_name: string;

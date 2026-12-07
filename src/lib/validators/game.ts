@@ -32,6 +32,9 @@ const videoSchema = z.object({
   thumbnail: nullable(httpsUrlOn(THUMBNAIL_HOSTS, "Must be a Steam, itch.io or YouTube image URL")),
 });
 
+const requirementText = z.preprocess((value) => value == null ? undefined : value, z.string().max(5000, "Keep requirements under 5000 characters").optional());
+const requirementsSchema = z.object({ minimum: z.string().max(5000), recommended: z.string().max(5000).optional() });
+
 export const gameSubmissionSchema = z.object({
   platform: z.enum(["steam", "itch"]),
   itch_url: z.preprocess((value) => value == null || value === "" ? undefined : value, z.string().optional()),
@@ -46,6 +49,8 @@ export const gameSubmissionSchema = z.object({
   tags: z.array(z.string()).max(20),
   genres: z.array(z.string()).max(10),
   release_date: optionalText,
+  /** Released (false) or announced and not out yet (true). */
+  coming_soon: z.boolean().default(false),
   developer_name: z.string().min(1).max(100),
   publisher: z.preprocess((value) => value == null || value === "" ? undefined : value, z.string().max(100).optional()),
   is_free: z.boolean(),
@@ -54,6 +59,12 @@ export const gameSubmissionSchema = z.object({
   capsule_image: z.preprocess((value) => value == null || value === "" ? undefined : value, gameImageUrl.optional()),
   screenshots: z.array(z.object({ id: z.string().optional(), path_thumbnail: gameImageUrl, path_full: gameImageUrl })).max(20).optional(),
   videos: z.array(videoSchema).max(10).optional(),
+  /** Windows requirements as plain text, one item per line. */
+  requirements_minimum: requirementText,
+  requirements_recommended: requirementText,
+  /** macOS and Linux requirements come only from a Steam import. */
+  mac_requirements: requirementsSchema.nullable().optional(),
+  linux_requirements: requirementsSchema.nullable().optional(),
 }).superRefine((data, ctx) => {
   // Steam and itch.io games live in separate catalogs, so each needs its own store link.
   if (data.platform === "itch") {

@@ -195,7 +195,7 @@ export function GameDetailClient({ game, reviews, relatedGames, locale, studioSl
             <a href={game.steam_url} target="_blank" rel="noopener noreferrer">
               <Button variant="success" className="gap-1.5">
                 <ShoppingCart size={15} aria-hidden="true" />
-                {game.is_free ? t("view_on_steam") : t("buy_on_steam")}
+                {game.is_free || game.coming_soon ? t("view_on_steam") : t("buy_on_steam")}
                 <ExternalLink size={13} aria-hidden="true" />
               </Button>
             </a>

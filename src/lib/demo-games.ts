@@ -60,6 +60,7 @@ export const DEMO_GAMES: Game[] = [
     tags: ["Single-player", "Historical", "War", "Story Rich", "Tactical", "Third-Person"],
     genres: ["Action", "Adventure", "RPG"],
     release_date: "2020-02-29",
+    coming_soon: false,
     developer_id: "demo-developer",
     developer_name: "Rumbling Games Studio",
     publisher: "Rumbling Games Studio",

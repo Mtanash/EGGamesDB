@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { cn, formatNumber, ratingToColor } from "@/lib/utils";
 import type { Game } from "@/types";
 
-type PricedGame = Pick<Game, "is_free" | "price_usd">;
+type PricedGame = Pick<Game, "is_free" | "price_usd"> & { release_date?: string | null; coming_soon?: boolean | null };
 type RatedGame = Pick<Game, "average_rating" | "rating_count">;
 
 /**
@@ -13,13 +13,26 @@ type RatedGame = Pick<Game, "average_rating" | "rating_count">;
 export function GamePrice({ game, className }: { game: PricedGame; className?: string }) {
   const t = useTranslations("games");
 
+  if (game.coming_soon) {
+    return <span className={cn("text-eg-accent", className)}>{t("coming_soon")}</span>;
+  }
   if (game.is_free) {
     return <span className={cn("text-eg-green", className)}>{t("free_to_play")}</span>;
   }
   if (typeof game.price_usd === "number") {
     return <span className={cn("text-eg-text", className)}>${game.price_usd.toFixed(2)}</span>;
   }
+  // No price and a release date still ahead: not out yet.
+  if (isUpcoming(game.release_date)) {
+    return <span className={cn("text-eg-accent", className)}>{t("coming_soon")}</span>;
+  }
   return <span className={cn("text-eg-muted", className)}>{t("price_unknown")}</span>;
+}
+
+function isUpcoming(releaseDate: string | null | undefined): boolean {
+  if (!releaseDate) return false;
+  const time = Date.parse(releaseDate);
+  return !Number.isNaN(time) && time > Date.now();
 }
 
 /** Compact rating, hidden entirely when a game has no rating yet. */

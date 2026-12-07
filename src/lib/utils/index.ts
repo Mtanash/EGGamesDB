@@ -74,7 +74,7 @@ export function normalizeItchUrl(input: string): string | null {
 
 export function extractYoutubeId(url: string): string | null {
   const match = url.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+    /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
   );
   return match ? match[1] : null;
 }
@@ -82,6 +82,22 @@ export function extractYoutubeId(url: string): string | null {
 export function extractVimeoId(url: string): string | null {
   const match = url.match(/(?:vimeo\.com\/(?:video\/)?)(\d+)/);
   return match ? match[1] : null;
+}
+
+/**
+ * Turns Steam requirement HTML into plain text lines. Requirements are
+ * stored and shown as text, so no markup from a store page is kept.
+ */
+export function htmlToText(html: string | null | undefined): string {
+  if (!html) return "";
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(li|p|div|ul|ol|h\d)>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .split("\n").map((line) => line.trim()).filter(Boolean).join("\n");
 }
 
 export function ratingToColor(rating: number): string {

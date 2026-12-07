@@ -65,6 +65,7 @@ export function steamDataToGameFields(data: SteamGameData) {
       .filter((v) => v.mp4_url || v.webm_url || v.hls_url),
     genres: data.genres?.map((g) => g.description) ?? [],
     tags: data.categories?.map((c) => c.description) ?? [],
+    coming_soon: Boolean(data.release_date?.coming_soon),
     release_date: data.release_date?.date
       ? parseReleaseDateSafe(data.release_date.date)
       : null,

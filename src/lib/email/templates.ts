@@ -116,3 +116,60 @@ export function gameClaimReviewedEmail({
     }
   );
 }
+
+/** Sent when an admin approves or rejects a submitted game. */
+export function gameReviewedEmail({
+  to,
+  gameTitle,
+  gameSlug,
+  approved,
+  note,
+}: {
+  to: string;
+  gameTitle: string;
+  gameSlug: string;
+  approved: boolean;
+  note: string | null;
+}): EmailMessage {
+  const slug = encodeURIComponent(gameSlug);
+  if (approved) {
+    return build(
+      to,
+      `${gameTitle} is live on EGGameDB | لعبتك متاحة الآن على EGGameDB`,
+      {
+        heading: "Your game is approved",
+        paragraphs: [
+          `Good news: ${gameTitle} has been approved and is now live on EGGameDB.`,
+          "Players can find it in the store, rate it and add it to their wishlist. Share the page with your community.",
+        ],
+        button: { href: `${SITE_URL}/en/games/${slug}`, label: "View your game" },
+        link: { href: `${SITE_URL}/en/dashboard`, label: "Open your dashboard" },
+      },
+      {
+        heading: "تمت الموافقة على لعبتك",
+        paragraphs: [
+          `تمت الموافقة على ${gameTitle} وأصبحت متاحة الآن على EGGameDB.`,
+          "يمكن للاعبين العثور عليها في المتجر وتقييمها وإضافتها إلى قائمة الرغبات. شارك صفحة اللعبة مع جمهورك.",
+        ],
+        button: { href: `${SITE_URL}/ar/games/${slug}`, label: "عرض لعبتك" },
+        link: { href: `${SITE_URL}/ar/dashboard`, label: "افتح لوحة التحكم" },
+      }
+    );
+  }
+  const reason = note ? [`Reason: ${note}`] : [];
+  const reasonAr = note ? [`السبب: ${note}`] : [];
+  return build(
+    to,
+    `${gameTitle} was not approved | لم تتم الموافقة على لعبتك`,
+    {
+      heading: "Your game was not approved",
+      paragraphs: [`We reviewed ${gameTitle} and could not approve it yet.`, ...reason, "You can fix it from your dashboard and submit it again."],
+      button: { href: `${SITE_URL}/en/dashboard`, label: "Open your dashboard" },
+    },
+    {
+      heading: "لم تتم الموافقة على لعبتك",
+      paragraphs: [`راجعنا ${gameTitle} ولم نتمكن من الموافقة عليها حتى الآن.`, ...reasonAr, "يمكنك تعديلها من لوحة التحكم وإرسالها مرة أخرى."],
+      button: { href: `${SITE_URL}/ar/dashboard`, label: "افتح لوحة التحكم" },
+    }
+  );
+}

@@ -1,6 +1,6 @@
 import "server-only";
 import { sanitizeGameDescription } from "@/lib/security/sanitize-html";
-import { normalizeItchUrl } from "@/lib/utils";
+import { htmlToText, normalizeItchUrl } from "@/lib/utils";
 import type { GameSubmissionInput } from "@/lib/validators/game";
 
 /**
@@ -25,6 +25,7 @@ export function gameFieldsFromSubmission(data: GameSubmissionInput) {
     tags: data.tags,
     genres: data.genres,
     release_date: data.release_date || null,
+    coming_soon: data.coming_soon,
     developer_name: data.developer_name,
     publisher: data.publisher || null,
     is_free: data.is_free,
@@ -33,5 +34,21 @@ export function gameFieldsFromSubmission(data: GameSubmissionInput) {
     capsule_image: data.capsule_image ?? null,
     screenshots: data.screenshots ?? [],
     videos: data.videos ?? [],
+    windows_requirements: requirements(data.requirements_minimum, data.requirements_recommended),
+    mac_requirements: requirements(data.mac_requirements?.minimum, data.mac_requirements?.recommended),
+    linux_requirements: requirements(data.linux_requirements?.minimum, data.linux_requirements?.recommended),
   };
+}
+
+/** Requirements are kept as plain text; null when nothing was entered. */
+function requirements(minimum?: string | null, recommended?: string | null) {
+  const min = stripHeading(htmlToText(minimum));
+  const rec = stripHeading(htmlToText(recommended));
+  if (!min && !rec) return null;
+  return { minimum: min, recommended: rec };
+}
+
+/** Steam starts each block with "Minimum:" / "Recommended:"; the page already shows that heading. */
+function stripHeading(text: string) {
+  return text.replace(/^(minimum|recommended)\s*:?\s*(\n|$)/i, "").trim();
 }

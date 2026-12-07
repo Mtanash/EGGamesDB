@@ -174,6 +174,7 @@
     "view_game": "عرض اللعبة",
     "free_short": "مجانية",
     "price_unknown": "عرض المتجر",
+    "coming_soon": "قريبًا",
     "games_found": "ألعاب متاحة",
     "clear": "مسح",
     "previous": "السابق",
@@ -558,7 +559,10 @@
         "rejected": "مرفوض"
       },
       "table_missing": "شغّل الترحيل 017 لتفعيل طلبات الملكية."
-    }
+    },
+    "review_failed": "تعذّر تحديث اللعبة. حاول مرة أخرى.",
+    "game_email_sent": "تم إرسال بريد إلى المطوّر.",
+    "game_email_failed": "تم الحفظ، لكن تعذّر إرسال البريد إلى المطوّر."
   },
   "developer": {
     "eyebrow": "مساحة عمل الاستوديو",
@@ -712,6 +716,25 @@
     "itch_import_error": "تعذّر جلب صفحة itch.io. يرجى إدخال البيانات يدويًا.",
     "invalid_itch": "أدخل رابط لعبة على itch.io مثل https://yourname.itch.io/your-game",
     "videos_imported": "{count, plural, =1 {تم استيراد فيديو واحد} =2 {تم استيراد فيديوهين} other {تم استيراد # فيديوهات}}",
+    "videos": "العروض والفيديوهات",
+    "video_placeholder": "https://www.youtube.com/watch?v=...",
+    "video_hint": "الصق رابط فيديو من يوتيوب أو فيميو. يتم عرض الفيديو من هناك، ولا يتم رفع أي ملف. حتى 10 فيديوهات.",
+    "add_video": "إضافة فيديو",
+    "remove_video": "إزالة {name}",
+    "invalid_video": "الصق رابط فيديو من يوتيوب أو فيميو",
+    "video_limit": "يمكنك إضافة 10 فيديوهات كحد أقصى",
+    "trailer_name": "عرض {index}",
+    "requirements": "متطلبات التشغيل (ويندوز)",
+    "requirements_minimum": "الحد الأدنى",
+    "requirements_recommended": "المُوصى به",
+    "requirements_placeholder": "OS: Windows 10\nProcessor: Intel Core i5\nMemory: 8 GB RAM\nGraphics: GTX 1060\nStorage: 10 GB",
+    "requirements_hint": "عنصر واحد في كل سطر. تُملأ تلقائيًا عند الاستيراد من Steam.",
+    "release_status": "حالة الإصدار",
+    "status_released": "متاحة",
+    "status_released_hint": "يمكن للاعبين الحصول على اللعبة الآن.",
+    "status_coming_soon": "قريبًا",
+    "status_coming_soon_hint": "تم الإعلان عنها ولم تصدر بعد. تظهر بعلامة قريبًا.",
+    "planned_release_date": "موعد الإصدار المتوقع (اختياري)",
     "already_listed": "هذه اللعبة موجودة بالفعل على EGGameDB."
   },
   "developers": {
@@ -725,7 +748,7 @@
     "no_games": "لا توجد ألعاب معتمدة بعد.",
     "all_developers": "كل المطورين",
     "website": "الموقع",
-    "studios_title": "الاستوديوهات",
+    "studios_title": "الاستوديوهات والمطورون",
     "contributors_title": "المساهمون",
     "contributor_profile": "ملف المساهم: {name}",
     "founded": "تأسس عام {year}",

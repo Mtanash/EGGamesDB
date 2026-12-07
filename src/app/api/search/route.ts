@@ -13,7 +13,7 @@ const MAX_RESULTS = 8;
 const MAX_QUERY_LENGTH = 64;
 
 const SEARCH_COLUMNS =
-  "id,slug,title,title_ar,capsule_image,header_image,is_free,price_usd,release_date,developer_name";
+  "id,slug,title,title_ar,capsule_image,header_image,is_free,price_usd,release_date,coming_soon,developer_name";
 
 export interface SearchSuggestion {
   id: string;
@@ -25,6 +25,7 @@ export interface SearchSuggestion {
   is_free: boolean;
   price_usd: number | null;
   release_date: string | null;
+  coming_soon: boolean;
   developer_name: string;
 }
 
@@ -39,6 +40,7 @@ function toSuggestion(game: Pick<Game, keyof SearchSuggestion & keyof Game>): Se
     is_free: game.is_free,
     price_usd: game.price_usd,
     release_date: game.release_date,
+    coming_soon: game.coming_soon,
     developer_name: game.developer_name,
   };
 }

@@ -174,6 +174,7 @@
     "view_game": "View game",
     "free_short": "Free",
     "price_unknown": "See store",
+    "coming_soon": "Coming soon",
     "games_found": "games found",
     "clear": "Clear",
     "previous": "Previous",
@@ -558,7 +559,10 @@
         "rejected": "Rejected"
       },
       "table_missing": "Run migration 017 to enable game claims."
-    }
+    },
+    "review_failed": "Could not update the game. Try again.",
+    "game_email_sent": "The developer was emailed.",
+    "game_email_failed": "Saved, but the email to the developer could not be sent."
   },
   "developer": {
     "eyebrow": "Studio workspace",
@@ -712,6 +716,25 @@
     "itch_import_error": "Could not fetch the itch.io page. Please fill in manually.",
     "invalid_itch": "Enter an itch.io game link like https://yourname.itch.io/your-game",
     "videos_imported": "{count, plural, =1 {1 trailer imported} other {# trailers imported}}",
+    "videos": "Trailers and videos",
+    "video_placeholder": "https://www.youtube.com/watch?v=...",
+    "video_hint": "Paste a YouTube or Vimeo link. Videos are embedded from there, nothing is uploaded. Up to 10.",
+    "add_video": "Add video",
+    "remove_video": "Remove {name}",
+    "invalid_video": "Paste a YouTube or Vimeo video link",
+    "video_limit": "You can add up to 10 videos",
+    "trailer_name": "Trailer {index}",
+    "requirements": "System requirements (Windows)",
+    "requirements_minimum": "Minimum",
+    "requirements_recommended": "Recommended",
+    "requirements_placeholder": "OS: Windows 10\nProcessor: Intel Core i5\nMemory: 8 GB RAM\nGraphics: GTX 1060\nStorage: 10 GB",
+    "requirements_hint": "One item per line. Filled in for you when you import from Steam.",
+    "release_status": "Release status",
+    "status_released": "Released",
+    "status_released_hint": "Players can get the game now.",
+    "status_coming_soon": "Coming soon",
+    "status_coming_soon_hint": "Announced, not out yet. Shown as Coming soon.",
+    "planned_release_date": "Planned release date (optional)",
     "already_listed": "This game is already listed on EGGameDB."
   },
   "developers": {
@@ -725,7 +748,7 @@
     "no_games": "No approved games yet.",
     "all_developers": "All developers",
     "website": "Website",
-    "studios_title": "Studios",
+    "studios_title": "Studios and developers",
     "contributors_title": "Contributors",
     "contributor_profile": "Contributor profile: {name}",
     "founded": "Founded {year}",

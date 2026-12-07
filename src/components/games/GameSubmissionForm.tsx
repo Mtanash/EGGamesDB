@@ -8,12 +8,12 @@ import { useRouter } from "@/i18n/navigation";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { extractSteamAppId, normalizeItchUrl } from "@/lib/utils";
+import { extractSteamAppId, extractVimeoId, extractYoutubeId, htmlToText, normalizeItchUrl } from "@/lib/utils";
 import { gameSubmissionSchema, type GameSubmissionInput } from "@/lib/validators/game";
-import { Sparkles, X, PlusCircle, Send, Save, PlayCircle } from "lucide-react";
+import { Sparkles, X, PlusCircle, Send, Save, PlayCircle, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import Image from "next/image";
-import type { GamePlatform, Screenshot, Video } from "@/types";
+import type { GamePlatform, Screenshot, SystemRequirements, Video } from "@/types";
 
 interface GameSubmissionFormProps {
   /** Prefills "Developer name" with the account's studio name so the game links to its studio page. */
@@ -37,6 +37,10 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
   const [capsuleImage, setCapsuleImage] = useState(initialData?.capsule_image ?? "");
   const [screenshots, setScreenshots] = useState<Screenshot[]>(initialData?.screenshots ?? []);
   const [tagInput, setTagInput] = useState("");
+  const [videoLink, setVideoLink] = useState("");
+  // macOS and Linux requirements are only filled by a Steam import.
+  const [macRequirements, setMacRequirements] = useState<SystemRequirements | null>(null);
+  const [linuxRequirements, setLinuxRequirements] = useState<SystemRequirements | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const { register, handleSubmit, setValue, setError, setFocus, watch, formState: { errors } } = useForm<GameSubmissionInput>({
@@ -49,13 +53,15 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
       steam_app_id: initialData?.steam_app_id ?? "", steam_url: initialData?.steam_url ?? "",
       tags: initialData?.tags ?? [], genres: initialData?.genres ?? [], developer_name: initialData?.developer_name ?? defaultDeveloperName ?? "",
       publisher: initialData?.publisher ?? "", release_date: initialData?.release_date ?? "",
-      is_free: initialData?.is_free ?? false, price_usd: initialData?.price_usd ?? undefined,
+      coming_soon: initialData?.coming_soon ?? false, is_free: initialData?.is_free ?? false, price_usd: initialData?.price_usd ?? undefined,
+      requirements_minimum: initialData?.requirements_minimum ?? "", requirements_recommended: initialData?.requirements_recommended ?? "",
     },
   });
 
   const tags = watch("tags") ?? [];
   const genres = watch("genres") ?? [];
   const isFree = watch("is_free");
+  const comingSoon = watch("coming_soon");
   const platform = watch("platform");
   const isItch = platform === "itch";
 
@@ -65,6 +71,7 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
     // Store links and imported media belong to one store; clear them on switch.
     setValue("steam_app_id", ""); setValue("steam_url", ""); setValue("itch_url", "");
     setHeaderImage(""); setCapsuleImage(""); setScreenshots([]); setVideos([]); setImportInput("");
+    setMacRequirements(null); setLinuxRequirements(null);
   };
   const fieldError = (name: keyof GameSubmissionInput) => errors[name]?.message as string | undefined;
 
@@ -87,11 +94,34 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
     setValue("developer_name", String(d.developer_name ?? "") || defaultDeveloperName || "");
     setValue("publisher", (d.publisher as string | null) ?? ""); setValue("is_free", Boolean(d.is_free));
     setValue("price_usd", !d.is_free && typeof d.price_usd === "number" ? d.price_usd : undefined);
-    setValue("release_date", (d.release_date as string | null) ?? "");
+    setValue("release_date", (d.release_date as string | null) ?? ""); setValue("coming_soon", Boolean(d.coming_soon));
     setHeaderImage((d.header_image as string | null) ?? ""); setCapsuleImage((d.capsule_image as string | null) ?? "");
     setScreenshots(((d.screenshots as Screenshot[]) ?? []).slice(0, 20));
     setVideos(((d.videos as Video[]) ?? []).slice(0, 10));
+    const windows = d.windows_requirements as SystemRequirements | null | undefined;
+    setValue("requirements_minimum", htmlToText(windows?.minimum)); setValue("requirements_recommended", htmlToText(windows?.recommended));
+    setMacRequirements((d.mac_requirements as SystemRequirements | null) ?? null);
+    setLinuxRequirements((d.linux_requirements as SystemRequirements | null) ?? null);
   };
+
+  /** Adds a YouTube or Vimeo trailer by link. Videos are embedded, never uploaded. */
+  const addVideoLink = () => {
+    const link = videoLink.trim();
+    if (!link) return;
+    if (videos.length >= 10) { toast.error(t("video_limit")); return; }
+    const youtubeId = extractYoutubeId(link);
+    const vimeoId = youtubeId ? null : extractVimeoId(link);
+    if (!youtubeId && !vimeoId) { toast.error(t("invalid_video")); return; }
+    const id = youtubeId ? `yt-${youtubeId}` : `vimeo-${vimeoId}`;
+    if (videos.some((video) => video.id === id)) { setVideoLink(""); return; }
+    setVideos([...videos, {
+      id, name: t("trailer_name", { index: videos.length + 1 }),
+      youtube_id: youtubeId, vimeo_id: vimeoId, mp4_url: null, webm_url: null, hls_url: null,
+      thumbnail: youtubeId ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg` : null,
+    }]);
+    setVideoLink("");
+  };
+  const removeVideo = (id: string) => setVideos(videos.filter((video) => video.id !== id));
 
   const handleImport = async () => {
     let endpoint: string;
@@ -131,7 +161,7 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
     try {
       const res = await fetch(gameId ? `/api/games/${gameId}` : "/api/games", {
         method: gameId ? "PATCH" : "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, header_image: headerImage || undefined, capsule_image: capsuleImage || undefined, screenshots, videos, draft }),
+        body: JSON.stringify({ ...data, header_image: headerImage || undefined, capsule_image: capsuleImage || undefined, screenshots, videos, mac_requirements: macRequirements, linux_requirements: linuxRequirements, draft }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -179,7 +209,6 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
       </motion.div>
       {headerImage && <div className="relative aspect-video rounded-xl overflow-hidden mb-6"><Image src={headerImage} alt={t("header_preview")} fill className="object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" /></div>}
       {capsuleImage && <div className="relative h-28 w-48 rounded-xl overflow-hidden mb-6"><Image src={capsuleImage} alt={t("capsule_preview")} fill className="object-cover" /></div>}
-      {videos.length > 0 && <p className="mb-6 flex items-center gap-2 text-sm text-eg-text-sub"><PlayCircle size={16} className="text-eg-gold" aria-hidden="true" />{t("videos_imported", { count: videos.length })}</p>}
       {screenshots.length > 0 && <div className="flex gap-2 overflow-x-auto pb-2 mb-6">{screenshots.map((s, i) => <div key={s.id ?? i} className="relative w-32 h-20 flex-shrink-0 rounded-lg overflow-hidden"><Image src={s.path_thumbnail} alt={t("screenshot_preview", { index: i + 1 })} fill className="object-cover" /></div>)}</div>}
       <form onSubmit={handleSubmit((data) => onSubmit(data, false), onInvalid)} className="space-y-6">
         {errorsList.length > 0 && <div role="alert" className="border border-eg-red bg-eg-red/10 p-3 text-sm text-red-300"><ul className="list-disc ps-5">{errorsList}</ul></div>}
@@ -189,12 +218,42 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
         <Textarea label={`${t("long_desc")} (AR)`} rows={6} dir="rtl" error={fieldError("long_description_ar")} {...register("long_description_ar")} />
         <div><label className="block text-sm font-medium text-eg-text-sub mb-2">{t("genres")}</label><div className="flex flex-wrap gap-2">{GENRES.map((g) => <button key={g} type="button" aria-pressed={genres.includes(g)} onClick={() => toggleGenre(g)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${genres.includes(g) ? "bg-eg-gold text-black" : "bg-eg-surface text-eg-text-sub hover:bg-black/5 dark:hover:bg-white/5"}`}>{g}</button>)}</div>{fieldError("genres") && <p className="mt-1 text-xs text-eg-red">{fieldError("genres")}</p>}</div>
         <div><label className="block text-sm font-medium text-eg-text-sub mb-2">{t("tags")}</label><div className="flex flex-wrap gap-2 mb-2">{tags.map((tag) => <button key={tag} type="button" onClick={() => removeTag(tag)}><Badge variant="gold" className="gap-1 cursor-pointer">{tag} <X size={10} /></Badge></button>)}</div><div className="flex gap-2"><Input value={tagInput} onChange={(e) => setTagInput(e.target.value)} placeholder={t("tag_placeholder")} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTag(tagInput); } }} className="flex-1" aria-label={t("tag_placeholder")} /><Button type="button" variant="secondary" size="sm" onClick={() => addTag(tagInput)} aria-label={t("add_tag")}><PlusCircle size={14} /></Button></div>{fieldError("tags") && <p className="mt-1 text-xs text-eg-red">{fieldError("tags")}</p>}</div>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4"><Input label={`${t("developer_name")} *`} error={fieldError("developer_name")} {...register("developer_name")} /><Input label={t("publisher")} error={fieldError("publisher")} {...register("publisher")} /><Input label={t("release_date")} type="date" error={fieldError("release_date")} {...register("release_date")} /></div>
+        <fieldset>
+          <legend className="block text-sm font-medium text-eg-text-sub mb-2">{t("release_status")}</legend>
+          <div role="radiogroup" aria-label={t("release_status")} className="grid grid-cols-2 gap-2">
+            {([false, true] as const).map((soon) => (
+              <button key={String(soon)} type="button" role="radio" aria-checked={comingSoon === soon} onClick={() => setValue("coming_soon", soon, { shouldDirty: true })}
+                className={`rounded-xl border px-4 py-3 text-start transition-colors ${comingSoon === soon ? "border-eg-gold bg-eg-gold/10" : "border-eg-border bg-eg-card hover:bg-black/5 dark:hover:bg-white/5"}`}>
+                <span className="block font-semibold text-eg-heading">{t(soon ? "status_coming_soon" : "status_released")}</span>
+                <span className="block text-xs text-eg-muted">{t(soon ? "status_coming_soon_hint" : "status_released_hint")}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4"><Input label={`${t("developer_name")} *`} error={fieldError("developer_name")} {...register("developer_name")} /><Input label={t("publisher")} error={fieldError("publisher")} {...register("publisher")} /><Input label={t(comingSoon ? "planned_release_date" : "release_date")} type="date" error={fieldError("release_date")} {...register("release_date")} /></div>
         {isItch ? (
           <Input label={`${t("itch_url_label")} *`} placeholder={t("itch_url_placeholder")} type="url" error={fieldError("itch_url")} {...register("itch_url")} />
         ) : (
           <div className="grid grid-cols-2 gap-4"><Input label={t("steam_id_label")} placeholder="1234567" error={fieldError("steam_app_id")} {...register("steam_app_id")} /><Input label={t("steam_url")} placeholder={t("steam_url_placeholder")} type="url" error={fieldError("steam_url")} {...register("steam_url")} /></div>
         )}
+        <div>
+          <label htmlFor="video-link" className="block text-sm font-medium text-eg-text-sub mb-2">{t("videos")}</label>
+          {videos.length > 0 && <ul className="mb-2 space-y-1.5">{videos.map((video) => (
+            <li key={video.id} className="flex items-center gap-2 border border-eg-border bg-eg-surface px-3 py-2 text-sm">
+              <PlayCircle size={15} className="shrink-0 text-eg-gold" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate text-eg-text">{video.name}</span>
+              <span className="shrink-0 text-xs text-eg-muted">{video.youtube_id ? "YouTube" : video.vimeo_id ? "Vimeo" : "Steam"}</span>
+              <button type="button" onClick={() => removeVideo(video.id)} aria-label={t("remove_video", { name: video.name })} className="shrink-0 text-eg-muted hover:text-eg-red"><Trash2 size={14} /></button>
+            </li>
+          ))}</ul>}
+          <div className="flex gap-2"><Input id="video-link" type="url" value={videoLink} onChange={(e) => setVideoLink(e.target.value)} placeholder={t("video_placeholder")} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addVideoLink(); } }} className="flex-1" /><Button type="button" variant="secondary" size="sm" onClick={addVideoLink} aria-label={t("add_video")}><PlusCircle size={14} /></Button></div>
+          <p className="mt-1 text-xs text-eg-muted">{t("video_hint")}</p>
+        </div>
+        <div>
+          <p className="block text-sm font-medium text-eg-text-sub mb-2">{t("requirements")}</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><Textarea label={t("requirements_minimum")} rows={6} placeholder={t("requirements_placeholder")} error={fieldError("requirements_minimum")} {...register("requirements_minimum")} /><Textarea label={t("requirements_recommended")} rows={6} placeholder={t("requirements_placeholder")} error={fieldError("requirements_recommended")} {...register("requirements_recommended")} /></div>
+          <p className="mt-1 text-xs text-eg-muted">{t("requirements_hint")}</p>
+        </div>
         <div className="flex items-center gap-6"><label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" className="w-4 h-4 accent-eg-gold" {...register("is_free")} /><span className="text-sm text-eg-text-sub">{t("is_free")}</span></label>{!isFree && <Input label={`${t("price")} (USD)`} type="number" step="0.01" min="0" className="max-w-32" error={fieldError("price_usd")} {...register("price_usd", { valueAsNumber: true })} />}</div>
         <div className="flex gap-3 pt-4 border-t border-eg-border"><Button type="button" variant="secondary" loading={submitting} disabled={submitting} onClick={handleSubmit((d) => onSubmit(d, true), onInvalid)} className="gap-2"><Save size={16} /> {t("save_draft")}</Button><Button type="submit" loading={submitting} disabled={submitting} size="lg" className="flex-1 gap-2"><Send size={16} /> {gameId ? t("update") : t("submit_review")}</Button></div>
       </form>

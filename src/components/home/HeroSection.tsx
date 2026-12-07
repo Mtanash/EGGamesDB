@@ -255,7 +255,7 @@ export function HeroSection({ game, locale }: HeroSectionProps) {
                   rel="noopener noreferrer"
                   className="inline-flex h-9 min-h-10 items-center gap-1.5 rounded-sm border border-eg-border bg-eg-surface px-3.5 text-[13px] text-eg-text transition-colors hover:border-eg-border-strong hover:text-eg-heading sm:min-h-0"
                 >
-                  {game.is_free ? tg("view_on_steam") : tg("buy_on_steam")}
+                  {game.is_free || game.coming_soon ? tg("view_on_steam") : tg("buy_on_steam")}
                   <ExternalLink size={13} aria-hidden="true" />
                 </a>
               )}

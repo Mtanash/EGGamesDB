@@ -201,28 +201,46 @@ export function AdminDashboardClient({
     toast.success(t("toast_spotlight_removed"));
   };
 
+  // Approve/reject runs on the server so the developer gets an email.
+  const reviewGame = async (gameId: string, status: "approved" | "rejected", reason: string | null) => {
+    try {
+      const res = await fetch(`/api/admin/games/${gameId}/review`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, reason }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) { toast.error(typeof json.error === "string" ? json.error : t("review_failed")); return null; }
+      return json as { emailSent: boolean; emailAttempted: boolean };
+    } catch {
+      toast.error(t("review_failed"));
+      return null;
+    }
+  };
+
+  const announceEmail = (result: { emailSent: boolean; emailAttempted: boolean }) => {
+    if (result.emailSent) toast.success(t("game_email_sent"));
+    else if (result.emailAttempted) toast.error(t("game_email_failed"));
+  };
+
   const handleApprove = async (gameId: string) => {
     setProcessing(gameId);
-    const { error } = await supabase
-      .from("games")
-      .update({ status: "approved", reviewed_at: new Date().toISOString() })
-      .eq("id", gameId);
+    const result = await reviewGame(gameId, "approved", null);
     setProcessing(null);
-    if (error) { toast.error(error.message); return; }
+    if (!result) return;
     toast.success(t("toast_game_approved"));
+    announceEmail(result);
     setGames((prev) => prev.filter((g) => g.id !== gameId));
   };
 
   const handleReject = async () => {
     if (!rejectionReason.trim()) { toast.error(t("reason_required")); return; }
     setProcessing(rejectModal.gameId);
-    const { error } = await supabase
-      .from("games")
-      .update({ status: "rejected", rejection_reason: rejectionReason, reviewed_at: new Date().toISOString() })
-      .eq("id", rejectModal.gameId);
+    const result = await reviewGame(rejectModal.gameId, "rejected", rejectionReason.trim());
     setProcessing(null);
-    if (error) { toast.error(error.message); return; }
+    if (!result) return;
     toast.success(t("toast_game_rejected"));
+    announceEmail(result);
     setGames((prev) => prev.filter((g) => g.id !== rejectModal.gameId));
     setRejectModal({ open: false, gameId: "", gameTitle: "" });
     setRejectionReason("");
