@@ -167,7 +167,7 @@ export function GameDetailClient({ game, reviews, relatedGames, locale, studioSl
                 </div>
               )}
 
-              <p className="text-[13px] leading-6 text-eg-text-sub">{shortDescription}</p>
+              <p dir="auto" className="text-[13px] leading-6 text-eg-text-sub">{shortDescription}</p>
 
               <div className="mt-3 border-t border-eg-border pt-3">
                 {reviewPct !== null ? (
@@ -292,7 +292,7 @@ export function GameDetailClient({ game, reviews, relatedGames, locale, studioSl
               className="pt-4"
             >
               {activeTab === "about" && (
-                <div className="prose-game" dangerouslySetInnerHTML={{ __html: sanitizeGameDescription(longDescription) }} />
+                <div dir="auto" className="prose-game" dangerouslySetInnerHTML={{ __html: sanitizeGameDescription(longDescription) }} />
               )}
               {activeTab === "requirements" && !isMobile && (
                 <SystemRequirements
