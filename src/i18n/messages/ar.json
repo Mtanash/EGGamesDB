@@ -225,7 +225,8 @@
     "view_on_itch": "العب على itch.io",
     "buy_on_itch": "اشترِ على itch.io",
     "claim_prompt": "هل طورت هذه اللعبة؟",
-    "claim_link": "اطلب إضافتها إلى حساب الاستوديو"
+    "claim_link": "اطلب إضافتها إلى حساب الاستوديو",
+    "itch_devs_link": "مطورو itch.io"
   },
   "demo": {
     "notice": "كتالوج تجريبي، تُعرض هذه القوائم كعيّنات ريثما تكون قاعدة البيانات فارغة، وستحلّ محلّها تلقائيًا الألعاب الحقيقية المعتمدة.",
@@ -562,7 +563,54 @@
     },
     "review_failed": "تعذّر تحديث اللعبة. حاول مرة أخرى.",
     "game_email_sent": "تم إرسال بريد إلى المطوّر.",
-    "game_email_failed": "تم الحفظ، لكن تعذّر إرسال البريد إلى المطوّر."
+    "game_email_failed": "تم الحفظ، لكن تعذّر إرسال البريد إلى المطوّر.",
+    "edit": "تعديل",
+    "view": "عرض",
+    "send": "إرسال",
+    "edit_game": "تعديل اللعبة",
+    "edit_game_named": "تعديل {title}",
+    "view_game": "عرض {title}",
+    "back_to_admin": "العودة إلى لوحة الإدارة",
+    "catalog_label": "الكتالوج",
+    "all_games_title": "كل الألعاب",
+    "all_games_desc": "كل ألعاب EGGameDB على Steam و itch.io وبأي حالة. عدّل أو أوقف النشر أو راسل المطور أو احذف.",
+    "all_games_count": "{shown} من {total}",
+    "search_games": "ابحث باسم اللعبة أو المطور",
+    "filter_platform": "المنصة",
+    "filter_status": "الحالة",
+    "all_platforms": "كل المنصات",
+    "all_statuses": "كل الحالات",
+    "game_status": {
+      "approved": "منشورة",
+      "pending": "قيد المراجعة",
+      "rejected": "مرفوضة",
+      "draft": "مسودة"
+    },
+    "no_games_match": "لا توجد ألعاب تطابق هذه الفلاتر.",
+    "has_owner": "لها حساب",
+    "no_owner": "بدون حساب بعد",
+    "coming_soon_badge": "قريبًا",
+    "message_developer": "مراسلة",
+    "message_title": "مراسلة مطور {title}",
+    "message_hint": "تُرسل بالبريد إلى الحساب المالك لهذه اللعبة (أو صاحب صفحة الاستوديو). لا يظهر عنوانه هنا.",
+    "message_subject": "الموضوع",
+    "message_body": "الرسالة",
+    "message_sent": "تم إرسال الرسالة",
+    "message_failed": "تعذر إرسال الرسالة. حاول مرة أخرى.",
+    "message_invalid": "اكتب موضوعًا (3 أحرف على الأقل) ورسالة (10 أحرف على الأقل).",
+    "message_no_recipient": "لا يوجد حساب يملك هذه اللعبة بعد، فلا يوجد من نراسله. يمكن للمطور المطالبة بها أولًا.",
+    "unpublish": "إيقاف النشر",
+    "unpublish_title": "إيقاف نشر {title}",
+    "unpublish_hint": "تُخفى اللعبة من الموقع وتُعلَّم كمرفوضة، ويصل للمطور بريد بالسبب. يمكنك الموافقة عليها لاحقًا.",
+    "unpublish_reason": "السبب (يُرسل إلى المطور)",
+    "game_approved_toast": "تمت الموافقة على اللعبة ونشرها",
+    "game_unpublished_toast": "تم إيقاف نشر اللعبة",
+    "delete_game_title": "حذف {title}",
+    "delete_game_warning": "سيتم حذف اللعبة نهائيًا مع مراجعاتها وقوائم الرغبات والمطالبات. لا يمكن التراجع. لإخفائها فقط استخدم إيقاف النشر.",
+    "delete_game_confirm": "اكتب اسم اللعبة للتأكيد: {title}",
+    "delete_forever": "حذف نهائي",
+    "game_deleted": "تم حذف اللعبة",
+    "delete_game_failed": "تعذر حذف اللعبة. حاول مرة أخرى."
   },
   "developer": {
     "eyebrow": "مساحة عمل الاستوديو",
@@ -735,7 +783,11 @@
     "status_coming_soon": "قريبًا",
     "status_coming_soon_hint": "تم الإعلان عنها ولم تصدر بعد. تظهر بعلامة قريبًا.",
     "planned_release_date": "موعد الإصدار المتوقع (اختياري)",
-    "already_listed": "هذه اللعبة موجودة بالفعل على EGGameDB."
+    "already_listed": "هذه اللعبة موجودة بالفعل على EGGameDB.",
+    "admin_edit_title": "تعديل {title}",
+    "admin_edit_intro": "تظهر التعديلات فورًا وتبقى حالة اللعبة كما هي.",
+    "admin_save": "حفظ التعديلات",
+    "admin_saved": "تم حفظ التعديلات"
   },
   "developers": {
     "title": "المطورون المصريون",
@@ -767,7 +819,8 @@
     "link_facebook": "فيسبوك",
     "link_youtube": "يوتيوب",
     "link_discord": "ديسكورد",
-    "link_linkedin": "لينكدإن"
+    "link_linkedin": "لينكدإن",
+    "jump_label": "انتقل إلى"
   },
   "about": {
     "meta_title": "عن المنصة",

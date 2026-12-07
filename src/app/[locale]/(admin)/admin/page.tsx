@@ -3,6 +3,7 @@ import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import { redirect } from "next/navigation";
 import { studioKey, type StudioRow } from "@/lib/validators/studio";
 import type { AdminClaimRow } from "@/components/admin/ClaimsAdminPanel";
+import type { AdminGameRow } from "@/components/admin/AllGamesAdminPanel";
 
 interface AdminPageProps {
   params: Promise<{ locale: string }>;
@@ -102,8 +103,31 @@ export default async function AdminPage({ params }: AdminPageProps) {
     owner: row.games?.developer_id ? ownersById.get(row.games.developer_id) ?? null : null,
   }));
 
+  // Every game for the "All games" panel. A game can be messaged when an account
+  // owns it or a claimed studio page matches its developer name.
+  const { data: catalogRows } = await supabase
+    .from("games")
+    .select("id, slug, title, platform, status, developer_name, developer_id, header_image, capsule_image, coming_soon, created_at")
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  const ownedStudios = new Set(((studioRows ?? []) as StudioRow[]).filter((row) => row.owner_id).map((row) => studioKey(row.name)));
+  const allGames: AdminGameRow[] = (catalogRows ?? []).map((game) => ({
+    id: game.id,
+    slug: game.slug,
+    title: game.title,
+    platform: game.platform === "itch" ? "itch" : "steam",
+    status: game.status,
+    developer_name: game.developer_name ?? "",
+    header_image: game.header_image,
+    capsule_image: game.capsule_image,
+    coming_soon: Boolean(game.coming_soon),
+    owned: Boolean(game.developer_id),
+    contactable: Boolean(game.developer_id) || ownedStudios.has(studioKey(game.developer_name ?? "")),
+  }));
+
   return (
     <AdminDashboardClient
+      allGames={allGames}
       claims={claims}
       claimsTableMissing={!!claimsError}
       studios={(studioRows ?? []) as StudioRow[]}

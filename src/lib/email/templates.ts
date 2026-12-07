@@ -173,3 +173,38 @@ export function gameReviewedEmail({
     }
   );
 }
+
+/** A message an admin writes to the developer of a game, from the admin panel. */
+export function adminMessageEmail({
+  to,
+  gameTitle,
+  gameSlug,
+  subject,
+  message,
+}: {
+  to: string;
+  gameTitle: string;
+  /** Set only for approved games, which have a public page to link to. */
+  gameSlug: string | null;
+  subject: string;
+  message: string;
+}): EmailMessage {
+  const paragraphs = message.split(/\n{2,}/).map((part) => part.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
+  const slug = gameSlug ? encodeURIComponent(gameSlug) : null;
+  return build(
+    to,
+    `${subject} | EGGameDB`,
+    {
+      heading: `A message about ${gameTitle}`,
+      paragraphs: [...paragraphs, "To reply, send us a message from the Contact page on EGGameDB."],
+      button: slug ? { href: `${SITE_URL}/en/games/${slug}`, label: "View your game" } : { href: `${SITE_URL}/en/dashboard`, label: "Open your dashboard" },
+      link: { href: `${SITE_URL}/en/contact`, label: "Contact EGGameDB" },
+    },
+    {
+      heading: `رسالة بخصوص ${gameTitle}`,
+      paragraphs: ["أرسل لك فريق EGGameDB الرسالة المكتوبة أعلاه.", "للرد، أرسل لنا رسالة من صفحة اتصل بنا على EGGameDB."],
+      button: slug ? { href: `${SITE_URL}/ar/games/${slug}`, label: "عرض لعبتك" } : { href: `${SITE_URL}/ar/dashboard`, label: "افتح لوحة التحكم" },
+      link: { href: `${SITE_URL}/ar/contact`, label: "تواصل مع EGGameDB" },
+    }
+  );
+}

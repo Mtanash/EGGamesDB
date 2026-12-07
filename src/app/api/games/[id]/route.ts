@@ -54,7 +54,11 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
   }
 
   const data = parsed.data;
-  const status = (body as { draft?: unknown }).draft === true ? "draft" : "pending";
+  // An admin edit keeps the game's status (an approved game stays live);
+  // owners save a draft or send it for review.
+  const status = isAdmin && existing.status !== "draft"
+    ? existing.status
+    : (body as { draft?: unknown }).draft === true ? "draft" : "pending";
   if (!isAdmin && status !== existing.status) {
     const allowed =
       (existing.status === "draft" && status === "pending") ||

@@ -225,7 +225,8 @@
     "view_on_itch": "Play on itch.io",
     "buy_on_itch": "Buy on itch.io",
     "claim_prompt": "Made this game?",
-    "claim_link": "Claim it for your studio account"
+    "claim_link": "Claim it for your studio account",
+    "itch_devs_link": "itch.io developers"
   },
   "demo": {
     "notice": "Demo catalog: sample listings are shown while the database is empty. Real approved games replace them automatically.",
@@ -562,7 +563,54 @@
     },
     "review_failed": "Could not update the game. Try again.",
     "game_email_sent": "The developer was emailed.",
-    "game_email_failed": "Saved, but the email to the developer could not be sent."
+    "game_email_failed": "Saved, but the email to the developer could not be sent.",
+    "edit": "Edit",
+    "view": "View",
+    "send": "Send",
+    "edit_game": "Edit game",
+    "edit_game_named": "Edit {title}",
+    "view_game": "View {title}",
+    "back_to_admin": "Back to the admin panel",
+    "catalog_label": "Catalog",
+    "all_games_title": "All games",
+    "all_games_desc": "Every game on EGGameDB, Steam and itch.io, in any status. Edit, unpublish, message the developer or delete.",
+    "all_games_count": "{shown} of {total}",
+    "search_games": "Search by game or developer",
+    "filter_platform": "Platform",
+    "filter_status": "Status",
+    "all_platforms": "All platforms",
+    "all_statuses": "All statuses",
+    "game_status": {
+      "approved": "Live",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "draft": "Draft"
+    },
+    "no_games_match": "No games match these filters.",
+    "has_owner": "Has an account",
+    "no_owner": "No account yet",
+    "coming_soon_badge": "Coming soon",
+    "message_developer": "Message",
+    "message_title": "Message the developer of {title}",
+    "message_hint": "Sent by email to the account that owns this game (or its claimed studio page). Their address is never shown here.",
+    "message_subject": "Subject",
+    "message_body": "Message",
+    "message_sent": "Message sent",
+    "message_failed": "The message could not be sent. Try again.",
+    "message_invalid": "Write a subject (3+ characters) and a message (10+ characters).",
+    "message_no_recipient": "No account owns this game yet, so there is no one to email. The developer can claim it first.",
+    "unpublish": "Unpublish",
+    "unpublish_title": "Unpublish {title}",
+    "unpublish_hint": "The game is hidden from the site and marked rejected. The developer gets an email with your reason. You can approve it again later.",
+    "unpublish_reason": "Reason (sent to the developer)",
+    "game_approved_toast": "Game approved and live",
+    "game_unpublished_toast": "Game unpublished",
+    "delete_game_title": "Delete {title}",
+    "delete_game_warning": "This removes the game for good, with its reviews, wishlist entries and claims. It cannot be undone. To only hide it, use Unpublish instead.",
+    "delete_game_confirm": "Type the game title to confirm: {title}",
+    "delete_forever": "Delete forever",
+    "game_deleted": "Game deleted",
+    "delete_game_failed": "The game could not be deleted. Try again."
   },
   "developer": {
     "eyebrow": "Studio workspace",
@@ -735,7 +783,11 @@
     "status_coming_soon": "Coming soon",
     "status_coming_soon_hint": "Announced, not out yet. Shown as Coming soon.",
     "planned_release_date": "Planned release date (optional)",
-    "already_listed": "This game is already listed on EGGameDB."
+    "already_listed": "This game is already listed on EGGameDB.",
+    "admin_edit_title": "Edit {title}",
+    "admin_edit_intro": "Changes go live right away and keep the game's current status.",
+    "admin_save": "Save changes",
+    "admin_saved": "Changes saved"
   },
   "developers": {
     "title": "Egyptian Developers",
@@ -767,7 +819,8 @@
     "link_facebook": "Facebook",
     "link_youtube": "YouTube",
     "link_discord": "Discord",
-    "link_linkedin": "LinkedIn"
+    "link_linkedin": "LinkedIn",
+    "jump_label": "Jump to"
   },
   "about": {
     "meta_title": "About",

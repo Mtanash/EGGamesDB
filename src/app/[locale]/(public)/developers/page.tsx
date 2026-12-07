@@ -99,9 +99,9 @@ export default async function DevelopersPage({ params }: DevelopersPageProps) {
     </Link></li>;
   };
 
-  const section = (id: string, title: string, hint: string, count: number, studios: StudioEntry[], people: Contributor[]) => <section aria-labelledby={id}>
+  const section = (id: string, title: string, hint: string, count: number, studios: StudioEntry[], people: Contributor[]) => <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
     <div className="mb-3 flex items-baseline justify-between gap-3">
-      <div><h2 id={id} className="store-title">{title}</h2><p className="mt-0.5 text-[11px] text-eg-muted">{hint}</p></div>
+      <div><h2 id={`${id}-title`} className="store-title">{title}</h2><p className="mt-0.5 text-[11px] text-eg-muted">{hint}</p></div>
       <span className="shrink-0 text-[11px] text-eg-muted">{t("developers_count", { count })}</span>
     </div>
     <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{studios.map(studioCard)}{people.map(contributorCard)}</ul>
@@ -111,6 +111,10 @@ export default async function DevelopersPage({ params }: DevelopersPageProps) {
     <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1.5 text-[11px] text-eg-muted"><Link href="/" className="transition-colors hover:text-eg-blue">EGGameDB</Link><span aria-hidden="true">/</span><span className="text-eg-text-sub">{t("title")}</span></nav>
     <div className="mb-5 border-b border-eg-border pb-3"><h1 className="text-xl font-semibold text-eg-heading">{t("title")}</h1><p className="mt-1 text-xs text-eg-muted">{t("subtitle")}</p></div>
     {steamCount || itchCount ? <>
+      {steamCount > 0 && itchCount > 0 && <nav aria-label={t("jump_label")} className="mb-5 flex flex-wrap gap-2">
+        <a href="#steam-developers" className="inline-flex h-8 items-center gap-2 rounded-sm border border-eg-border bg-eg-card px-3 text-xs text-eg-text transition-colors hover:border-eg-border-strong hover:text-eg-heading">{t("steam_title")}<span className="text-eg-muted">{steamCount}</span></a>
+        <a href="#itch-developers" className="inline-flex h-8 items-center gap-2 rounded-sm border border-eg-border bg-eg-card px-3 text-xs text-eg-text transition-colors hover:border-eg-border-strong hover:text-eg-heading">{t("itch_title")}<span className="text-eg-muted">{itchCount}</span></a>
+      </nav>}
       {steamCount > 0 && section("steam-developers", t("steam_title"), t("steam_hint"), steamCount, steamStudios, steamContributors)}
       {steamCount > 0 && itchCount > 0 && <hr className="my-8 border-eg-border" />}
       {itchCount > 0 && section("itch-developers", t("itch_title"), t("itch_hint"), itchCount, itchStudios, itchContributors)}

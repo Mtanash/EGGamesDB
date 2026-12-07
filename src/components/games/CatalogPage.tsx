@@ -156,12 +156,20 @@ export async function CatalogPage({ locale, sp, platform }: CatalogPageProps) {
         {itch && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-eg-border bg-eg-surface px-3 py-2.5">
             <p className="text-xs text-eg-text-sub">{t("itch_cta_text")}</p>
+            <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/developers#itch-developers"
+              className="inline-flex h-8 items-center rounded-sm border border-eg-border px-3 text-xs font-medium text-eg-text transition-colors hover:border-eg-border-strong hover:text-eg-heading"
+            >
+              {t("itch_devs_link")}
+            </Link>
             <Link
               href="/submit?platform=itch"
               className="inline-flex h-8 items-center rounded-sm bg-eg-blue px-3 text-xs font-medium text-eg-darker transition-colors hover:bg-eg-accent-hover"
             >
               {t("itch_cta_button")}
             </Link>
+            </div>
           </div>
         )}
 

@@ -15,6 +15,7 @@ import { formatDate } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/lib/hooks/useCarousel";
 import { StudiosAdminPanel } from "@/components/admin/StudiosAdminPanel";
 import { ClaimsAdminPanel, type AdminClaimRow } from "@/components/admin/ClaimsAdminPanel";
+import { AllGamesAdminPanel, type AdminGameRow } from "@/components/admin/AllGamesAdminPanel";
 import type { StudioRow } from "@/lib/validators/studio";
 import {
   BadgeCheck,
@@ -38,6 +39,7 @@ import toast from "react-hot-toast";
 import type { AdminStats, ContactMessage, Game, GameReview, Profile, Report } from "@/types";
 
 interface AdminDashboardClientProps {
+  allGames: AdminGameRow[];
   stats: AdminStats;
   pendingGames: (Game & { profiles?: Profile })[];
   recentUsers: Profile[];
@@ -70,6 +72,7 @@ const statCards = (stats: AdminStats, t: (key: string) => string) => [
 ];
 
 export function AdminDashboardClient({
+  allGames,
   stats,
   pendingGames,
   recentUsers,
@@ -427,6 +430,7 @@ export function AdminDashboardClient({
                   ))}
                 </div>
               </section>
+              <AllGamesAdminPanel games={allGames} isSuperAdmin={isSuperAdmin} />
             </div>
           )}
 
