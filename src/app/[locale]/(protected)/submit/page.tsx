@@ -16,8 +16,9 @@ export async function generateMetadata({ params }: SubmitPageProps) {
 
 export default async function SubmitPage({ params, searchParams }: SubmitPageProps) {
   const { locale } = await params;
-  // /submit?platform=itch opens the form on the itch.io option (linked from the itch.io page).
-  const defaultPlatform = (await searchParams).platform === "itch" ? "itch" : "steam";
+  // /submit?platform=itch or ?platform=mobile opens the form on that option (linked from those catalogs).
+  const requested = (await searchParams).platform;
+  const defaultPlatform = requested === "itch" || requested === "mobile" ? requested : "steam";
   const t = await getTranslations({ locale, namespace: "submission" });
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

@@ -26,8 +26,8 @@ English and Arabic, with full right-to-left support.
 |---|---|---|
 | Browse and search Egyptian games | Sign up as a studio and add games right away | Review every game before it goes live |
 | Rate games and keep a wishlist | Build a studio page for the Developers page | Approve or reject studio pages, with a note |
-| Read about every studio | Import game details from Steam or itch.io | Handle reports, ratings and messages |
-| Browse Steam and itch.io games separately | Claim a listed game for their account | Approve or reject game claims |
+| Read about every studio | Import game details from Steam, itch.io, Google Play or the App Store | Handle reports, ratings and messages |
+| Browse Steam, itch.io and mobile games separately | Claim a listed game for their account | Approve or reject game claims |
 
 **Nothing goes public without an admin.** New games and new studio pages wait in the admin panel until they are approved.
 

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { getTranslations } from "next-intl/server";
 import { createPublicClient } from "@/lib/supabase/server";
 import { Link } from "@/i18n/navigation";
@@ -5,7 +6,7 @@ import { StudioLogo } from "@/components/studios/StudioLogo";
 import Image from "next/image";
 import { buildAlternates } from "@/lib/site";
 import { getStudioCatalog, type StudioEntry } from "@/lib/studios";
-import type { Game, Profile } from "@/types";
+import type { Game, GamePlatform, Profile } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -50,15 +51,19 @@ export default async function DevelopersPage({ params }: DevelopersPageProps) {
   });
   contributors.sort((a, b) => b.games.length - a.games.length || (a.display_name || a.username).localeCompare(b.display_name || b.username));
 
-  // Steam studios and itch.io creators are listed apart. A developer with any
-  // Steam game belongs to the Steam list; studios with no games yet stay there too.
-  const onItchOnly = (games: Game[]) => games.length > 0 && games.every((game) => game.platform === "itch");
-  const steamStudios = catalog.studios.filter((studio) => !onItchOnly(studio.games));
-  const itchStudios = catalog.studios.filter((studio) => onItchOnly(studio.games));
-  const steamContributors = contributors.filter((contributor) => !onItchOnly(contributor.games));
-  const itchContributors = contributors.filter((contributor) => onItchOnly(contributor.games));
-  const steamCount = steamStudios.length + steamContributors.length;
-  const itchCount = itchStudios.length + itchContributors.length;
+  // Steam studios, itch.io creators and mobile developers are listed apart. A
+  // developer with any Steam game belongs to the Steam list (studios with no
+  // games yet stay there too); otherwise any itch.io game puts them in the
+  // itch.io list; developers with only mobile games get the mobile list.
+  const groupOf = (games: Game[]): GamePlatform => {
+    if (games.length === 0 || games.some((game) => (game.platform ?? "steam") === "steam")) return "steam";
+    return games.some((game) => game.platform === "itch") ? "itch" : "mobile";
+  };
+  const groups = (["steam", "itch", "mobile"] as const).map((platform) => {
+    const studios = catalog.studios.filter((studio) => groupOf(studio.games) === platform);
+    const people = contributors.filter((contributor) => groupOf(contributor.games) === platform);
+    return { platform, id: `${platform}-developers`, title: t(`${platform}_title`), hint: t(`${platform}_hint`), studios, people, count: studios.length + people.length };
+  }).filter((group) => group.count > 0);
 
   const capsuleRow = (games: Game[]) => games.length > 0 && <div className="mt-3 grid grid-cols-3 gap-1.5">{games.slice(0, 3).map((game) => {
     const image = game.capsule_image || game.header_image;
@@ -110,14 +115,14 @@ export default async function DevelopersPage({ params }: DevelopersPageProps) {
   return <div className="pb-4"><div className="store-container pt-5">
     <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1.5 text-[11px] text-eg-muted"><Link href="/" className="transition-colors hover:text-eg-blue">EGGameDB</Link><span aria-hidden="true">/</span><span className="text-eg-text-sub">{t("title")}</span></nav>
     <div className="mb-5 border-b border-eg-border pb-3"><h1 className="text-xl font-semibold text-eg-heading">{t("title")}</h1><p className="mt-1 text-xs text-eg-muted">{t("subtitle")}</p></div>
-    {steamCount || itchCount ? <>
-      {steamCount > 0 && itchCount > 0 && <nav aria-label={t("jump_label")} className="mb-5 flex flex-wrap gap-2">
-        <a href="#steam-developers" className="inline-flex h-8 items-center gap-2 rounded-sm border border-eg-border bg-eg-card px-3 text-xs text-eg-text transition-colors hover:border-eg-border-strong hover:text-eg-heading">{t("steam_title")}<span className="text-eg-muted">{steamCount}</span></a>
-        <a href="#itch-developers" className="inline-flex h-8 items-center gap-2 rounded-sm border border-eg-border bg-eg-card px-3 text-xs text-eg-text transition-colors hover:border-eg-border-strong hover:text-eg-heading">{t("itch_title")}<span className="text-eg-muted">{itchCount}</span></a>
+    {groups.length ? <>
+      {groups.length > 1 && <nav aria-label={t("jump_label")} className="mb-5 flex flex-wrap gap-2">
+        {groups.map((group) => <a key={group.id} href={`#${group.id}`} className="inline-flex h-8 items-center gap-2 rounded-sm border border-eg-border bg-eg-card px-3 text-xs text-eg-text transition-colors hover:border-eg-border-strong hover:text-eg-heading">{group.title}<span className="text-eg-muted">{group.count}</span></a>)}
       </nav>}
-      {steamCount > 0 && section("steam-developers", t("steam_title"), t("steam_hint"), steamCount, steamStudios, steamContributors)}
-      {steamCount > 0 && itchCount > 0 && <hr className="my-8 border-eg-border" />}
-      {itchCount > 0 && section("itch-developers", t("itch_title"), t("itch_hint"), itchCount, itchStudios, itchContributors)}
+      {groups.map((group, index) => <Fragment key={group.id}>
+        {index > 0 && <hr className="my-8 border-eg-border" />}
+        {section(group.id, group.title, group.hint, group.count, group.studios, group.people)}
+      </Fragment>)}
     </> : <p className="border border-eg-border bg-eg-card px-4 py-8 text-center text-xs text-eg-muted">{t("empty")}</p>}
   </div></div>;
 }

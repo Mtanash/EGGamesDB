@@ -62,8 +62,9 @@ export function GameDetailClient({ game, reviews, relatedGames, locale, studioSl
   const developerName = game.developer_name || game.profiles?.display_name || "";
   const developerHref = studioSlug ? `/developers/studio/${studioSlug}` : null;
   const isItch = game.platform === "itch";
-  // Steam and itch.io have separate catalogs; links go back to the game's own one.
-  const catalogPath = isItch ? "/itch" : "/games";
+  const isMobile = game.platform === "mobile";
+  // Steam, itch.io and mobile have separate catalogs; links go back to the game's own one.
+  const catalogPath = isMobile ? "/mobile" : isItch ? "/itch" : "/games";
   // Demo listings are static: no view/review/report database writes for them.
   const demo = isDemoGame(game);
 
@@ -79,7 +80,8 @@ export function GameDetailClient({ game, reviews, relatedGames, locale, studioSl
 
   const tabs = [
     { key: "about" as const, label: t("about") },
-    { key: "requirements" as const, label: t("requirements_tab") },
+    // Mobile games have no PC system requirements.
+    ...(isMobile ? [] : [{ key: "requirements" as const, label: t("requirements_tab") }]),
     { key: "reviews" as const, label: t("reviews_count", { count: reviews.length }) },
   ];
 
@@ -92,7 +94,7 @@ export function GameDetailClient({ game, reviews, relatedGames, locale, studioSl
           </Link>
           <span aria-hidden="true">/</span>
           <Link href={catalogPath} className="transition-colors hover:text-eg-blue">
-            {isItch ? t("itch_title") : t("all_games")}
+            {isMobile ? t("mobile_title") : isItch ? t("itch_title") : t("all_games")}
           </Link>
           {game.genres?.[0] && (
             <>
@@ -191,7 +193,28 @@ export function GameDetailClient({ game, reviews, relatedGames, locale, studioSl
             </a>
           )}
 
-          {!isItch && game.steam_url && (
+          {/* A mobile game shows a button for each store it is on (one or both). */}
+          {isMobile && game.google_play_url && (
+            <a href={game.google_play_url} target="_blank" rel="noopener noreferrer">
+              <Button variant="success" className="gap-1.5">
+                <ShoppingCart size={15} aria-hidden="true" />
+                {t("get_on_google_play")}
+                <ExternalLink size={13} aria-hidden="true" />
+              </Button>
+            </a>
+          )}
+
+          {isMobile && game.app_store_url && (
+            <a href={game.app_store_url} target="_blank" rel="noopener noreferrer">
+              <Button variant="success" className="gap-1.5">
+                <ShoppingCart size={15} aria-hidden="true" />
+                {t("get_on_app_store")}
+                <ExternalLink size={13} aria-hidden="true" />
+              </Button>
+            </a>
+          )}
+
+          {!isItch && !isMobile && game.steam_url && (
             <a href={game.steam_url} target="_blank" rel="noopener noreferrer">
               <Button variant="success" className="gap-1.5">
                 <ShoppingCart size={15} aria-hidden="true" />
@@ -255,7 +278,7 @@ export function GameDetailClient({ game, reviews, relatedGames, locale, studioSl
               {activeTab === "about" && (
                 <div className="prose-game" dangerouslySetInnerHTML={{ __html: sanitizeGameDescription(longDescription) }} />
               )}
-              {activeTab === "requirements" && (
+              {activeTab === "requirements" && !isMobile && (
                 <SystemRequirements
                   windows={game.windows_requirements}
                   mac={game.mac_requirements}

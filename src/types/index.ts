@@ -2,8 +2,11 @@ export type UserRole = "user" | "contributor" | "admin" | "super_admin";
 export type GameStatus = "pending" | "approved" | "rejected" | "draft";
 export type Locale = "en" | "ar";
 export type AccountType = "player" | "studio";
-/** Where a game is published. Steam and itch.io games are listed in separate catalogs (migration 017). */
-export type GamePlatform = "steam" | "itch";
+/**
+ * Where a game is published. Steam, itch.io and mobile games are listed in
+ * separate catalogs (migrations 017 and 022).
+ */
+export type GamePlatform = "steam" | "itch" | "mobile";
 
 export interface Profile {
   id: string;
@@ -38,6 +41,10 @@ export interface Game {
   steam_url: string | null;
   /** itch.io page, e.g. https://studio.itch.io/game. Only for platform "itch". */
   itch_url?: string | null;
+  /** https://play.google.com/store/apps/details?id=<package>. Only for platform "mobile" (migration 022). */
+  google_play_url?: string | null;
+  /** https://apps.apple.com/app/id<digits>. Only for platform "mobile" (migration 022). */
+  app_store_url?: string | null;
   header_image: string | null;
   capsule_image: string | null;
   screenshots: Screenshot[];

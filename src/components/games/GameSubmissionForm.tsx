@@ -8,7 +8,7 @@ import { useRouter } from "@/i18n/navigation";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { extractSteamAppId, extractVimeoId, extractYoutubeId, htmlToText, normalizeItchUrl } from "@/lib/utils";
+import { extractSteamAppId, extractVimeoId, extractYoutubeId, htmlToText, normalizeAppStoreUrl, normalizeGooglePlayUrl, normalizeItchUrl } from "@/lib/utils";
 import { gameSubmissionSchema, type GameSubmissionInput } from "@/lib/validators/game";
 import { Sparkles, X, PlusCircle, Send, Save, PlayCircle, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -19,7 +19,7 @@ interface GameSubmissionFormProps {
   /** Prefills "Developer name" with the account's studio name so the game links to its studio page. */
   defaultDeveloperName?: string;
   locale: string;
-  /** Which catalog the game goes to. Steam and itch.io games are listed separately. */
+  /** Which catalog the game goes to. Steam, itch.io and mobile games are listed separately. */
   defaultPlatform?: GamePlatform;
   initialData?: Omit<Partial<GameSubmissionInput>, "mac_requirements" | "linux_requirements" | "videos" | "screenshots"> & { header_image?: string; capsule_image?: string; screenshots?: Screenshot[]; videos?: Video[]; mac_requirements?: SystemRequirements | null; linux_requirements?: SystemRequirements | null };
   gameId?: string;
@@ -27,6 +27,7 @@ interface GameSubmissionFormProps {
   adminEdit?: boolean;
 }
 
+const PLATFORMS = ["steam", "itch", "mobile"] as const;
 const GENRES = ["Action", "Adventure", "RPG", "Strategy", "Puzzle", "Horror", "Simulation", "Sports", "Indie", "Casual", "Platformer", "Racing", "Fighting", "Educational"];
 
 export function GameSubmissionForm({ locale, initialData, gameId, defaultDeveloperName, defaultPlatform = "steam", adminEdit = false }: GameSubmissionFormProps) {
@@ -49,6 +50,7 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
     resolver: zodResolver(gameSubmissionSchema) as Resolver<GameSubmissionInput>,
     defaultValues: {
       platform: initialData?.platform ?? defaultPlatform, itch_url: initialData?.itch_url ?? "",
+      google_play_url: initialData?.google_play_url ?? "", app_store_url: initialData?.app_store_url ?? "",
       title: initialData?.title ?? "", title_ar: initialData?.title_ar ?? "",
       short_description: initialData?.short_description ?? "", short_description_ar: initialData?.short_description_ar ?? "",
       long_description: initialData?.long_description ?? "", long_description_ar: initialData?.long_description_ar ?? "",
@@ -66,12 +68,19 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
   const comingSoon = watch("coming_soon");
   const platform = watch("platform");
   const isItch = platform === "itch";
+  const isMobile = platform === "mobile";
+  // Translation keys of the import box for the chosen store.
+  const importKeys = isMobile
+    ? { title: "mobile_import", label: "mobile_url_label", placeholder: "mobile_url_placeholder", button: "fetch_mobile", invalid: "invalid_mobile", success: "mobile_import_success", error: "mobile_import_error" }
+    : isItch
+      ? { title: "itch_import", label: "itch_url_label", placeholder: "itch_url_placeholder", button: "fetch_itch", invalid: "invalid_itch", success: "itch_import_success", error: "itch_import_error" }
+      : { title: "steam_import", label: "steam_id_label", placeholder: "steam_id_placeholder", button: "fetch_steam", invalid: "invalid_steam", success: "import_success", error: "import_error" };
 
   const choosePlatform = (next: GamePlatform) => {
     if (next === platform) return;
     setValue("platform", next, { shouldValidate: false });
     // Store links and imported media belong to one store; clear them on switch.
-    setValue("steam_app_id", ""); setValue("steam_url", ""); setValue("itch_url", "");
+    setValue("steam_app_id", ""); setValue("steam_url", ""); setValue("itch_url", ""); setValue("google_play_url", ""); setValue("app_store_url", "");
     setHeaderImage(""); setCapsuleImage(""); setScreenshots([]); setVideos([]); setImportInput("");
     setMacRequirements(null); setLinuxRequirements(null);
   };
@@ -88,7 +97,7 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
     }
   };
 
-  /** Fills the form from fields shared by the Steam and itch.io importers. */
+  /** Fills the form from fields shared by the Steam, itch.io and mobile importers. */
   const applyImport = (d: Record<string, unknown> & { short_description: string }) => {
     setValue("title", String(d.title ?? "")); setValue("short_description", d.short_description.replace(/<[^>]+>/g, ""));
     setValue("long_description", String(d.long_description ?? ""));
@@ -127,27 +136,40 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
 
   const handleImport = async () => {
     let endpoint: string;
-    if (isItch) {
+    if (isMobile) {
+      const storeUrl = normalizeGooglePlayUrl(importInput) ?? normalizeAppStoreUrl(importInput);
+      if (!storeUrl) { toast.error(t(importKeys.invalid)); return; }
+      endpoint = `/api/mobile?url=${encodeURIComponent(storeUrl)}`;
+    } else if (isItch) {
       const itchUrl = normalizeItchUrl(importInput);
-      if (!itchUrl) { toast.error(t("invalid_itch")); return; }
+      if (!itchUrl) { toast.error(t(importKeys.invalid)); return; }
       endpoint = `/api/itch?url=${encodeURIComponent(itchUrl)}`;
     } else {
       const appId = extractSteamAppId(importInput);
-      if (!appId) { toast.error(t("invalid_steam")); return; }
+      if (!appId) { toast.error(t(importKeys.invalid)); return; }
       endpoint = `/api/steam?id=${appId}`;
     }
     setFetching(true);
     try {
       const res = await fetch(endpoint);
       const json = await res.json();
-      if (!res.ok) { toast.error(json.error ?? t(isItch ? "itch_import_error" : "import_error")); return; }
+      if (!res.ok) {
+        if (isMobile && json.code === "not_game") { toast.error(t("mobile_not_game")); return; }
+        if (isMobile && json.code === "invalid_link") { toast.error(t(importKeys.invalid)); return; }
+        toast.error(isMobile ? t(importKeys.error) : json.error ?? t(importKeys.error));
+        return;
+      }
       const d = json.data;
       applyImport(d);
-      // An itch.io author is a username; the account's studio name links the game to its studio page.
-      if (isItch) { setValue("itch_url", d.itch_url); if (defaultDeveloperName) setValue("developer_name", defaultDeveloperName); }
+      // itch.io authors are usernames and store developer names may differ from
+      // the studio page; the account's studio name links the game to its studio page.
+      if (isItch || isMobile) { if (defaultDeveloperName) setValue("developer_name", defaultDeveloperName); }
+      if (isItch) setValue("itch_url", d.itch_url);
+      // Keep the other store's link if the studio already entered it.
+      else if (isMobile) { if (d.google_play_url) setValue("google_play_url", d.google_play_url); if (d.app_store_url) setValue("app_store_url", d.app_store_url); }
       else { setValue("steam_app_id", d.steam_app_id); setValue("steam_url", d.steam_url); }
-      toast.success(t(isItch ? "itch_import_success" : "import_success"));
-    } catch { toast.error(t(isItch ? "itch_import_error" : "import_error")); }
+      toast.success(t(importKeys.success));
+    } catch { toast.error(t(importKeys.error)); }
     finally { setFetching(false); }
   };
 
@@ -195,20 +217,20 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
       <div className="mb-8"><h1 className="text-3xl font-black text-eg-heading mb-2">{adminEdit ? t("admin_edit_title", { title: initialData?.title ?? "" }) : t("title")}</h1><p className="text-eg-text-sub">{adminEdit ? t("admin_edit_intro") : t("intro")}</p></div>
       <fieldset className="mb-6">
         <legend className="block text-sm font-medium text-eg-text-sub mb-2">{t("platform")}</legend>
-        <div role="radiogroup" aria-label={t("platform")} className="grid grid-cols-2 gap-2">
-          {(["steam", "itch"] as const).map((option) => (
+        <div role="radiogroup" aria-label={t("platform")} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {PLATFORMS.map((option) => (
             <button key={option} type="button" role="radio" aria-checked={platform === option} onClick={() => choosePlatform(option)}
               className={`rounded-xl border px-4 py-3 text-start transition-colors ${platform === option ? "border-eg-gold bg-eg-gold/10" : "border-eg-border bg-eg-card hover:bg-black/5 dark:hover:bg-white/5"}`}>
-              <span className="block font-semibold text-eg-heading">{t(option === "steam" ? "platform_steam" : "platform_itch")}</span>
-              <span className="block text-xs text-eg-muted">{t(option === "steam" ? "platform_steam_hint" : "platform_itch_hint")}</span>
+              <span className="block font-semibold text-eg-heading">{t(`platform_${option}`)}</span>
+              <span className="block text-xs text-eg-muted">{t(`platform_${option}_hint`)}</span>
             </button>
           ))}
         </div>
       </fieldset>
       <motion.div initial={false} animate={{ opacity: 1, y: 0 }} className="border border-eg-border bg-eg-card rounded-2xl p-5 mb-8">
-        <div className="flex items-center gap-2 mb-3"><Sparkles size={16} className="text-eg-gold" /><h2 className="font-semibold text-eg-heading">{t(isItch ? "itch_import" : "steam_import")}</h2></div>
-        <div className="flex gap-2"><Input value={importInput} onChange={(e) => setImportInput(e.target.value)} placeholder={t(isItch ? "itch_url_placeholder" : "steam_id_placeholder")} aria-label={t(isItch ? "itch_url_label" : "steam_id_label")} className="flex-1" onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), void handleImport())} /><Button type="button" onClick={handleImport} loading={fetching} className="flex-shrink-0">{t(isItch ? "fetch_itch" : "fetch_steam")}</Button></div>
-        <p className="text-xs text-eg-muted mt-2">{t(isItch ? "itch_url_label" : "steam_id_label")}</p>
+        <div className="flex items-center gap-2 mb-3"><Sparkles size={16} className="text-eg-gold" /><h2 className="font-semibold text-eg-heading">{t(importKeys.title)}</h2></div>
+        <div className="flex gap-2"><Input value={importInput} onChange={(e) => setImportInput(e.target.value)} placeholder={t(importKeys.placeholder)} aria-label={t(importKeys.label)} className="flex-1" onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), void handleImport())} /><Button type="button" onClick={handleImport} loading={fetching} className="flex-shrink-0">{t(importKeys.button)}</Button></div>
+        <p className="text-xs text-eg-muted mt-2">{t(importKeys.label)}</p>
       </motion.div>
       {headerImage && <div className="relative aspect-video rounded-xl overflow-hidden mb-6"><Image src={headerImage} alt={t("header_preview")} fill className="object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" /></div>}
       {capsuleImage && <div className="relative h-28 w-48 rounded-xl overflow-hidden mb-6"><Image src={capsuleImage} alt={t("capsule_preview")} fill className="object-cover" /></div>}
@@ -234,7 +256,13 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
           </div>
         </fieldset>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4"><Input label={`${t("developer_name")} *`} error={fieldError("developer_name")} {...register("developer_name")} /><Input label={t("publisher")} error={fieldError("publisher")} {...register("publisher")} /><Input label={t(comingSoon ? "planned_release_date" : "release_date")} type="date" error={fieldError("release_date")} {...register("release_date")} /></div>
-        {isItch ? (
+        {isMobile ? (
+          <div>
+            {/* A mobile game may be on one store or both; at least one link is required. */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><Input label={t("google_play_url_label")} placeholder={t("google_play_url_placeholder")} type="url" error={fieldError("google_play_url")} {...register("google_play_url")} /><Input label={t("app_store_url_label")} placeholder={t("app_store_url_placeholder")} type="url" error={fieldError("app_store_url")} {...register("app_store_url")} /></div>
+            <p className="mt-1 text-xs text-eg-muted">{t("mobile_links_hint")}</p>
+          </div>
+        ) : isItch ? (
           <Input label={`${t("itch_url_label")} *`} placeholder={t("itch_url_placeholder")} type="url" error={fieldError("itch_url")} {...register("itch_url")} />
         ) : (
           <div className="grid grid-cols-2 gap-4"><Input label={t("steam_id_label")} placeholder="1234567" error={fieldError("steam_app_id")} {...register("steam_app_id")} /><Input label={t("steam_url")} placeholder={t("steam_url_placeholder")} type="url" error={fieldError("steam_url")} {...register("steam_url")} /></div>
@@ -252,11 +280,12 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
           <div className="flex gap-2"><Input id="video-link" type="url" value={videoLink} onChange={(e) => setVideoLink(e.target.value)} placeholder={t("video_placeholder")} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addVideoLink(); } }} className="flex-1" /><Button type="button" variant="secondary" size="sm" onClick={addVideoLink} aria-label={t("add_video")}><PlusCircle size={14} /></Button></div>
           <p className="mt-1 text-xs text-eg-muted">{t("video_hint")}</p>
         </div>
-        <div>
+        {/* Mobile games have no PC system requirements. */}
+        {!isMobile && <div>
           <p className="block text-sm font-medium text-eg-text-sub mb-2">{t("requirements")}</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><Textarea label={t("requirements_minimum")} rows={6} placeholder={t("requirements_placeholder")} error={fieldError("requirements_minimum")} {...register("requirements_minimum")} /><Textarea label={t("requirements_recommended")} rows={6} placeholder={t("requirements_placeholder")} error={fieldError("requirements_recommended")} {...register("requirements_recommended")} /></div>
           <p className="mt-1 text-xs text-eg-muted">{t("requirements_hint")}</p>
-        </div>
+        </div>}
         <div className="flex items-center gap-6"><label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" className="w-4 h-4 accent-eg-gold" {...register("is_free")} /><span className="text-sm text-eg-text-sub">{t("is_free")}</span></label>{!isFree && <Input label={`${t("price")} (USD)`} type="number" step="0.01" min="0" className="max-w-32" error={fieldError("price_usd")} {...register("price_usd", { valueAsNumber: true })} />}</div>
         <div className="flex gap-3 pt-4 border-t border-eg-border">{!adminEdit && <Button type="button" variant="secondary" loading={submitting} disabled={submitting} onClick={handleSubmit((d) => onSubmit(d, true), onInvalid)} className="gap-2"><Save size={16} /> {t("save_draft")}</Button>}<Button type="submit" loading={submitting} disabled={submitting} size="lg" className="flex-1 gap-2"><Send size={16} /> {adminEdit ? t("admin_save") : gameId ? t("update") : t("submit_review")}</Button></div>
       </form>

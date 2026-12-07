@@ -173,10 +173,10 @@ export function GameCard({ game, locale = "en", variant = "default", className }
             <Badge variant={game.status === "pending" ? "blue" : "red"}>{game.status}</Badge>
           </span>
         )}
-        {/* Studio and profile pages list both stores, so itch.io games are labelled. */}
-        {game.platform === "itch" && (
+        {/* Studio and profile pages list every store, so itch.io and mobile games are labelled. */}
+        {(game.platform === "itch" || game.platform === "mobile") && (
           <span className="absolute end-2 top-2">
-            <Badge variant="outline" className="bg-black/70 text-white">itch.io</Badge>
+            <Badge variant="outline" className="bg-black/70 text-white">{game.platform === "itch" ? "itch.io" : locale === "ar" ? "موبايل" : "Mobile"}</Badge>
           </span>
         )}
       </div>

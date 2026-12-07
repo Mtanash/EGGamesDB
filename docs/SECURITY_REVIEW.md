@@ -35,6 +35,7 @@ No review can promise that a site is 100% secure. This one checks every place wh
 - **Game claims (`game_claims`, migration 017).** Only studio accounts can claim, only approved games, at most 5 open claims each, one open claim per game. The contact email is filled in by a database trigger from the account, never from the form. Approval runs only on the server, behind an admin check, and is guarded so two admins cannot both approve the same claim.
 - **Approval emails.** Every name and note is escaped, and non-ASCII text is written as entities, so a studio name cannot inject HTML into an email. The API key is server-only, and a failed email never undoes the approval.
 - **itch.io importer.** Only `https://<creator>.itch.io/<game>` URLs are fetched, redirects are not followed (no SSRF through redirects), the response size is capped, and the description is sanitized.
+- **Mobile importer (`/api/mobile`).** Same model as itch.io: studio or admin account only, rate limited. Links are normalized first, so only `https://play.google.com/store/apps/details?id=<package>` pages and Apple's `itunes.apple.com/lookup` API are fetched, with no redirects followed and the page size capped. Store descriptions are plain text; they are HTML-escaped, then sanitized. Migration 022 enforces the same link format in the database.
 - **HLS trailers.** Only Steam video hosts are allowed by `media-src` and `connect-src`. hls.js runs in a `blob:` worker, which the CSP allows explicitly.
 
 ## Checked and found sound

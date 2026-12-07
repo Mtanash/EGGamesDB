@@ -20,6 +20,8 @@ const IMAGE_HOSTS = [
   "https://vumbnail.com",
   "https://i.vimeocdn.com",
   "https://img.itch.zone",
+  "https://play-lh.googleusercontent.com",
+  "https://*.mzstatic.com",
 ];
 
 const VIDEO_HOSTS = [

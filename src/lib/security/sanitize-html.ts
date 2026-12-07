@@ -1,6 +1,6 @@
 const ALLOWED_TAGS = new Set(["p", "br", "ul", "ol", "li", "strong", "em", "b", "i", "h2", "h3", "a", "img"]);
 const VOID_TAGS = new Set(["br", "img"]);
-const ALLOWED_IMAGE_HOSTS = new Set(["cdn.akamai.steamstatic.com", "steamcdn-a.akamaihd.net", "store.steampowered.com", "shared.akamai.steamstatic.com", "*.supabase.co", "res.cloudinary.com", "*.cloudinary.com", "img.itch.zone"]);
+const ALLOWED_IMAGE_HOSTS = new Set(["cdn.akamai.steamstatic.com", "steamcdn-a.akamaihd.net", "store.steampowered.com", "shared.akamai.steamstatic.com", "*.supabase.co", "res.cloudinary.com", "*.cloudinary.com", "img.itch.zone", "play-lh.googleusercontent.com", "*.mzstatic.com"]);
 
 function decodeEntities(value: string): string {
   return value

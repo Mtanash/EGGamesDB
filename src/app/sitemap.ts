@@ -5,7 +5,7 @@ import { loadStudioCatalog } from "@/lib/studios";
 
 export const revalidate = 3600;
 const locales = ["en", "ar"] as const;
-const staticPaths = ["/", "/store", "/games", "/itch", "/developers", "/about", "/contact", "/privacy", "/terms"];
+const staticPaths = ["/", "/store", "/games", "/itch", "/mobile", "/developers", "/about", "/contact", "/privacy", "/terms"];
 
 type SitemapRow = MetadataRoute.Sitemap[number];
 function entry(path: string, lastModified?: string): SitemapRow[] {

@@ -49,7 +49,7 @@ export function studioApprovedEmail({ to, studioName, studioSlug }: { to: string
       heading: "Your studio page is approved",
       paragraphs: [
         `Good news: the page for ${studioName} has been approved and is now live on the EGGameDB Developers page.`,
-        "You can now add your Steam or itch.io games so they appear on your studio page.",
+        "You can now add your Steam, itch.io or mobile games so they appear on your studio page.",
       ],
       button: { href: `${SITE_URL}/en/developers/studio/${slug}`, label: "View your studio page" },
       link: { href: `${SITE_URL}/en/submit`, label: "Add a game" },
@@ -58,7 +58,7 @@ export function studioApprovedEmail({ to, studioName, studioSlug }: { to: string
       heading: "تمت الموافقة على صفحة الاستوديو",
       paragraphs: [
         `تمت الموافقة على صفحة ${studioName} وأصبحت ظاهرة الآن في صفحة المطورين على EGGameDB.`,
-        "يمكنك الآن إضافة ألعابك من Steam أو itch.io لتظهر على صفحة الاستوديو.",
+        "يمكنك الآن إضافة ألعابك من Steam أو itch.io أو ألعاب الموبايل لتظهر على صفحة الاستوديو.",
       ],
       button: { href: `${SITE_URL}/ar/developers/studio/${slug}`, label: "عرض صفحة الاستوديو" },
       link: { href: `${SITE_URL}/ar/submit`, label: "أضف لعبة" },

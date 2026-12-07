@@ -10,8 +10,9 @@ import type { Game, GameFilters, GamePlatform } from "@/types";
 import { SITE_URL } from "@/lib/site";
 
 /**
- * Shared catalog for /games (Steam) and /itch (itch.io). The two stores are
- * kept apart: every query is filtered by games.platform (migration 017).
+ * Shared catalog for /games (Steam), /itch (itch.io) and /mobile (Google Play
+ * and App Store). The stores are kept apart: every query is filtered by
+ * games.platform (migrations 017 and 022).
  */
 
 const PAGE_SIZE = 20;
@@ -25,7 +26,17 @@ interface CatalogPageProps {
 
 export async function CatalogPage({ locale, sp, platform }: CatalogPageProps) {
   const t = await getTranslations({ locale, namespace: "games" });
-  const itch = platform === "itch";
+  // Steam has demo listings and the main store copy; itch.io and mobile have
+  // their own titles, a call to action for studios, and an empty state.
+  const steam = platform === "steam";
+  const copy = platform === "steam" ? null : {
+    title: t(`${platform}_title`),
+    subtitle: t(`${platform}_subtitle`),
+    ctaText: t(`${platform}_cta_text`),
+    ctaButton: t(`${platform}_cta_button`),
+    devsLink: t(`${platform}_devs_link`),
+    empty: t(`${platform}_empty`),
+  };
 
   // URL values are untrusted: sort only by known columns and cap lengths and pages.
   const sortBy = SORT_COLUMNS.find((column) => column === sp.sort) ?? "created_at";
@@ -56,8 +67,8 @@ export async function CatalogPage({ locale, sp, platform }: CatalogPageProps) {
       .eq("status", "approved")
       .eq("platform", platform);
     if (error || (approvedCount ?? 0) === 0) {
-      // The itch.io catalog never shows Steam demo listings; it shows its empty state instead.
-      usingDemo = !itch;
+      // The itch.io and mobile catalogs never show Steam demo listings; they show their empty state instead.
+      usingDemo = steam;
     } else {
       try {
         const [{ data: spotlight }, { data: rows, count: total }] = await Promise.all([
@@ -98,11 +109,11 @@ export async function CatalogPage({ locale, sp, platform }: CatalogPageProps) {
         count = total ?? 0;
       } catch {
         // Supabase became unreachable mid-request: fall back to demos.
-        usingDemo = !itch;
+        usingDemo = steam;
       }
     }
   } catch {
-    usingDemo = !itch;
+    usingDemo = steam;
   }
 
   if (usingDemo) {
@@ -145,29 +156,29 @@ export async function CatalogPage({ locale, sp, platform }: CatalogPageProps) {
             EGGameDB
           </Link>
           <span aria-hidden="true">/</span>
-          <span className="text-eg-text-sub">{itch ? t("itch_title") : t("store")}</span>
+          <span className="text-eg-text-sub">{copy ? copy.title : t("store")}</span>
         </nav>
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-eg-border pb-3">
-          <h1 className="text-xl font-semibold text-eg-heading">{itch ? t("itch_title") : t("explore_title")}</h1>
-          <p className="text-xs text-eg-muted">{itch ? t("itch_subtitle") : t("explore_subtitle")}</p>
+          <h1 className="text-xl font-semibold text-eg-heading">{copy ? copy.title : t("explore_title")}</h1>
+          <p className="text-xs text-eg-muted">{copy ? copy.subtitle : t("explore_subtitle")}</p>
         </div>
 
-        {itch && (
+        {copy && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-eg-border bg-eg-surface px-3 py-2.5">
-            <p className="text-xs text-eg-text-sub">{t("itch_cta_text")}</p>
+            <p className="text-xs text-eg-text-sub">{copy.ctaText}</p>
             <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/developers#itch-developers"
+              href={`/developers#${platform}-developers`}
               className="inline-flex h-8 items-center rounded-sm border border-eg-border px-3 text-xs font-medium text-eg-text transition-colors hover:border-eg-border-strong hover:text-eg-heading"
             >
-              {t("itch_devs_link")}
+              {copy.devsLink}
             </Link>
             <Link
-              href="/submit?platform=itch"
+              href={`/submit?platform=${platform}`}
               className="inline-flex h-8 items-center rounded-sm bg-eg-blue px-3 text-xs font-medium text-eg-darker transition-colors hover:bg-eg-accent-hover"
             >
-              {t("itch_cta_button")}
+              {copy.ctaButton}
             </Link>
             </div>
           </div>
@@ -186,7 +197,7 @@ export async function CatalogPage({ locale, sp, platform }: CatalogPageProps) {
             currentPage={filters.page ?? 1}
             pageSize={PAGE_SIZE}
             filters={filters}
-            emptyMessage={itch ? t("itch_empty") : undefined}
+            emptyMessage={copy?.empty}
           />
         </div>
       </div>

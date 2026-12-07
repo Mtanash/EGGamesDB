@@ -23,7 +23,9 @@
     "verify_title": "تأكيد البريد الإلكتروني",
     "private_description": "الدخول إلى حسابك في EGGameDB، دليل الألعاب المصرية.",
     "itch_title": "ألعاب itch.io من صنع مصر",
-    "itch_description": "تصفح الألعاب المستقلة لمطورين مصريين المنشورة على itch.io، في قائمة منفصلة عن ألعاب Steam."
+    "itch_description": "تصفح الألعاب المستقلة لمطورين مصريين المنشورة على itch.io، في قائمة منفصلة عن ألعاب Steam.",
+    "mobile_title": "ألعاب موبايل من صنع مصر",
+    "mobile_description": "تصفح ألعاب المطورين المصريين على Google Play و App Store، في قائمة منفصلة عن ألعاب Steam و itch.io."
   },
   "nav": {
     "home": "الرئيسية",
@@ -62,7 +64,8 @@
       "admin": "مشرف",
       "super_admin": "مشرف عام"
     },
-    "itch": "itch.io"
+    "itch": "itch.io",
+    "mobile": "موبايل"
   },
   "home": {
     "hero_title": "الألعاب المصرية",
@@ -226,7 +229,15 @@
     "buy_on_itch": "اشترِ على itch.io",
     "claim_prompt": "هل طورت هذه اللعبة؟",
     "claim_link": "اطلب إضافتها إلى حساب الاستوديو",
-    "itch_devs_link": "مطورو itch.io"
+    "itch_devs_link": "مطورو itch.io",
+    "mobile_title": "ألعاب الموبايل",
+    "mobile_subtitle": "ألعاب مصرية على Google Play و App Store",
+    "mobile_cta_text": "صنعت لعبة موبايل؟ يمكن لحسابات الاستوديوهات إضافتها هنا، حتى لو كانت على متجر واحد فقط.",
+    "mobile_cta_button": "أضف لعبتك للموبايل",
+    "mobile_empty": "لا توجد ألعاب موبايل بعد. كن أول استوديو يضيف لعبة.",
+    "mobile_devs_link": "مطورو الموبايل",
+    "get_on_google_play": "احصل عليها من Google Play",
+    "get_on_app_store": "حمّلها من App Store"
   },
   "demo": {
     "notice": "كتالوج تجريبي، تُعرض هذه القوائم كعيّنات ريثما تكون قاعدة البيانات فارغة، وستحلّ محلّها تلقائيًا الألعاب الحقيقية المعتمدة.",
@@ -573,7 +584,7 @@
     "back_to_admin": "العودة إلى لوحة الإدارة",
     "catalog_label": "الكتالوج",
     "all_games_title": "كل الألعاب",
-    "all_games_desc": "كل ألعاب EGGameDB على Steam و itch.io وبأي حالة. عدّل أو أوقف النشر أو راسل المطور أو احذف.",
+    "all_games_desc": "كل ألعاب EGGameDB على Steam و itch.io والموبايل وبأي حالة. عدّل أو أوقف النشر أو راسل المطور أو احذف.",
     "all_games_count": "{shown} من {total}",
     "search_games": "ابحث باسم اللعبة أو المطور",
     "filter_platform": "المنصة",
@@ -610,7 +621,8 @@
     "delete_game_confirm": "اكتب اسم اللعبة للتأكيد: {title}",
     "delete_forever": "حذف نهائي",
     "game_deleted": "تم حذف اللعبة",
-    "delete_game_failed": "تعذر حذف اللعبة. حاول مرة أخرى."
+    "delete_game_failed": "تعذر حذف اللعبة. حاول مرة أخرى.",
+    "platform_mobile": "موبايل"
   },
   "developer": {
     "eyebrow": "مساحة عمل الاستوديو",
@@ -704,7 +716,7 @@
   },
   "submission": {
     "title": "أضف لعبة",
-    "intro": "أدخل تفاصيل لعبتك، أو استوردها من Steam أو itch.io.",
+    "intro": "أدخل تفاصيل لعبتك، أو استوردها من Steam أو itch.io أو Google Play أو App Store.",
     "steam_import": "استيراد من Steam",
     "steam_id_label": "معرّف التطبيق على Steam أو رابط المتجر",
     "steam_id_placeholder": "مثلاً: 1234567 أو https://store.steampowered.com/app/1234567",
@@ -787,7 +799,22 @@
     "admin_edit_title": "تعديل {title}",
     "admin_edit_intro": "تظهر التعديلات فورًا وتبقى حالة اللعبة كما هي.",
     "admin_save": "حفظ التعديلات",
-    "admin_saved": "تم حفظ التعديلات"
+    "admin_saved": "تم حفظ التعديلات",
+    "platform_mobile": "موبايل",
+    "platform_mobile_hint": "Google Play و/أو App Store، تظهر في قائمة ألعاب الموبايل",
+    "mobile_import": "استيراد من Google Play أو App Store",
+    "mobile_url_label": "صفحة اللعبة على Google Play أو App Store",
+    "mobile_url_placeholder": "https://play.google.com/store/apps/details?id=com.studio.game",
+    "fetch_mobile": "جلب من المتجر",
+    "mobile_import_success": "تم استيراد بيانات اللعبة من المتجر!",
+    "mobile_import_error": "تعذّر جلب صفحة المتجر. يرجى إدخال البيانات يدويًا.",
+    "invalid_mobile": "أدخل رابط لعبة على Google Play أو App Store",
+    "mobile_not_game": "صفحة المتجر هذه لتطبيق وليست للعبة.",
+    "google_play_url_label": "صفحة Google Play",
+    "google_play_url_placeholder": "https://play.google.com/store/apps/details?id=com.studio.game",
+    "app_store_url_label": "صفحة App Store",
+    "app_store_url_placeholder": "https://apps.apple.com/app/id123456789",
+    "mobile_links_hint": "أضف رابطاً واحداً على الأقل: Google Play أو App Store أو كليهما. يمكنك إضافة المتجر الآخر لاحقاً."
   },
   "developers": {
     "title": "المطورون المصريون",
@@ -820,7 +847,9 @@
     "link_youtube": "يوتيوب",
     "link_discord": "ديسكورد",
     "link_linkedin": "لينكدإن",
-    "jump_label": "انتقل إلى"
+    "jump_label": "انتقل إلى",
+    "mobile_title": "مطورو الموبايل",
+    "mobile_hint": "مطورون ينشرون ألعابهم على Google Play و App Store."
   },
   "about": {
     "meta_title": "عن المنصة",

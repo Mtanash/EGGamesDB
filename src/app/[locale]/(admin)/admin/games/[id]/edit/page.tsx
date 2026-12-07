@@ -43,6 +43,8 @@ export default async function AdminEditGamePage({ params }: AdminEditGamePagePro
           initialData={{
             platform: game.platform ?? "steam",
             itch_url: game.itch_url ?? "",
+            google_play_url: game.google_play_url ?? "",
+            app_store_url: game.app_store_url ?? "",
             title: game.title,
             title_ar: game.title_ar ?? "",
             short_description: game.short_description ?? "",

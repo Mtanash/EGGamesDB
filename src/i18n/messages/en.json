@@ -23,7 +23,9 @@
     "verify_title": "Verify Email",
     "private_description": "Account access for EGGameDB, the Egyptian games database.",
     "itch_title": "itch.io Games Made in Egypt",
-    "itch_description": "Browse indie games by Egyptian developers published on itch.io, listed separately from Steam games."
+    "itch_description": "Browse indie games by Egyptian developers published on itch.io, listed separately from Steam games.",
+    "mobile_title": "Mobile Games Made in Egypt",
+    "mobile_description": "Browse games by Egyptian developers on Google Play and the App Store, listed separately from Steam and itch.io games."
   },
   "nav": {
     "home": "Home",
@@ -62,7 +64,8 @@
       "admin": "Admin",
       "super_admin": "Super admin"
     },
-    "itch": "itch.io"
+    "itch": "itch.io",
+    "mobile": "Mobile"
   },
   "home": {
     "hero_title": "Egyptian Games",
@@ -226,7 +229,15 @@
     "buy_on_itch": "Buy on itch.io",
     "claim_prompt": "Made this game?",
     "claim_link": "Claim it for your studio account",
-    "itch_devs_link": "itch.io developers"
+    "itch_devs_link": "itch.io developers",
+    "mobile_title": "Mobile Games",
+    "mobile_subtitle": "Egyptian games on Google Play and the App Store",
+    "mobile_cta_text": "Made a mobile game? Studio accounts can add it here, even if it is on only one store.",
+    "mobile_cta_button": "Add your mobile game",
+    "mobile_empty": "No mobile games yet. Be the first studio to add one.",
+    "mobile_devs_link": "Mobile developers",
+    "get_on_google_play": "Get it on Google Play",
+    "get_on_app_store": "Download on the App Store"
   },
   "demo": {
     "notice": "Demo catalog: sample listings are shown while the database is empty. Real approved games replace them automatically.",
@@ -573,7 +584,7 @@
     "back_to_admin": "Back to the admin panel",
     "catalog_label": "Catalog",
     "all_games_title": "All games",
-    "all_games_desc": "Every game on EGGameDB, Steam and itch.io, in any status. Edit, unpublish, message the developer or delete.",
+    "all_games_desc": "Every game on EGGameDB, Steam, itch.io and mobile, in any status. Edit, unpublish, message the developer or delete.",
     "all_games_count": "{shown} of {total}",
     "search_games": "Search by game or developer",
     "filter_platform": "Platform",
@@ -610,7 +621,8 @@
     "delete_game_confirm": "Type the game title to confirm: {title}",
     "delete_forever": "Delete forever",
     "game_deleted": "Game deleted",
-    "delete_game_failed": "The game could not be deleted. Try again."
+    "delete_game_failed": "The game could not be deleted. Try again.",
+    "platform_mobile": "Mobile"
   },
   "developer": {
     "eyebrow": "Studio workspace",
@@ -704,7 +716,7 @@
   },
   "submission": {
     "title": "Submit a Game",
-    "intro": "Fill in the details about your game, or import them from Steam or itch.io.",
+    "intro": "Fill in the details about your game, or import them from Steam, itch.io, Google Play or the App Store.",
     "steam_import": "Import from Steam",
     "steam_id_label": "Steam App ID or Store URL",
     "steam_id_placeholder": "e.g. 1234567 or https://store.steampowered.com/app/1234567",
@@ -787,7 +799,22 @@
     "admin_edit_title": "Edit {title}",
     "admin_edit_intro": "Changes go live right away and keep the game's current status.",
     "admin_save": "Save changes",
-    "admin_saved": "Changes saved"
+    "admin_saved": "Changes saved",
+    "platform_mobile": "Mobile",
+    "platform_mobile_hint": "Google Play and/or App Store, listed in the mobile catalog",
+    "mobile_import": "Import from Google Play or the App Store",
+    "mobile_url_label": "Google Play or App Store game page",
+    "mobile_url_placeholder": "https://play.google.com/store/apps/details?id=com.studio.game",
+    "fetch_mobile": "Fetch from store",
+    "mobile_import_success": "Game data imported from the store!",
+    "mobile_import_error": "Could not fetch the store page. Please fill in manually.",
+    "invalid_mobile": "Enter a Google Play or App Store game link",
+    "mobile_not_game": "That store page is an app, not a game.",
+    "google_play_url_label": "Google Play page",
+    "google_play_url_placeholder": "https://play.google.com/store/apps/details?id=com.studio.game",
+    "app_store_url_label": "App Store page",
+    "app_store_url_placeholder": "https://apps.apple.com/app/id123456789",
+    "mobile_links_hint": "Add at least one: Google Play, the App Store, or both. You can add the other store later."
   },
   "developers": {
     "title": "Egyptian Developers",
@@ -820,7 +847,9 @@
     "link_youtube": "YouTube",
     "link_discord": "Discord",
     "link_linkedin": "LinkedIn",
-    "jump_label": "Jump to"
+    "jump_label": "Jump to",
+    "mobile_title": "Mobile developers",
+    "mobile_hint": "Developers publishing their games on Google Play and the App Store."
   },
   "about": {
     "meta_title": "About",

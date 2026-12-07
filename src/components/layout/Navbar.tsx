@@ -69,6 +69,7 @@ export function Navbar({ locale }: { locale: string }) {
     { href: "/store", label: t("store") },
     { href: "/games", label: t("games") },
     { href: "/itch", label: t("itch") },
+    { href: "/mobile", label: t("mobile") },
     { href: "/developers", label: t("developers") },
     { href: "/about", label: t("about") },
   ];
@@ -80,6 +81,7 @@ export function Navbar({ locale }: { locale: string }) {
     { href: "/games?sort=view_count", label: t("most_viewed") },
     { href: "/games", label: t("browse_all") },
     { href: "/itch", label: t("itch") },
+    { href: "/mobile", label: t("mobile") },
   ];
 
   const isActive = (href: string) => {

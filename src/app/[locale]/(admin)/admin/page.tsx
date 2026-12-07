@@ -115,7 +115,8 @@ export default async function AdminPage({ params }: AdminPageProps) {
     id: game.id,
     slug: game.slug,
     title: game.title,
-    platform: game.platform === "itch" ? "itch" : "steam",
+    // Rows from before migration 017 have no platform; they are Steam games.
+    platform: game.platform === "itch" || game.platform === "mobile" ? game.platform : "steam",
     status: game.status,
     developer_name: game.developer_name ?? "",
     header_image: game.header_image,

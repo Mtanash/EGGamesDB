@@ -10,13 +10,13 @@ import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Link } from "@/i18n/navigation";
-import type { GameStatus } from "@/types";
+import type { GamePlatform, GameStatus } from "@/types";
 
 export interface AdminGameRow {
   id: string;
   slug: string;
   title: string;
-  platform: "steam" | "itch";
+  platform: GamePlatform;
   status: GameStatus;
   developer_name: string;
   header_image: string | null;
@@ -45,7 +45,7 @@ export function AllGamesAdminPanel({ games: initialGames, isSuperAdmin }: { game
   const t = useTranslations("admin");
   const [games, setGames] = useState(initialGames);
   const [query, setQuery] = useState("");
-  const [platform, setPlatform] = useState<"all" | "steam" | "itch">("all");
+  const [platform, setPlatform] = useState<"all" | GamePlatform>("all");
   const [status, setStatus] = useState<"all" | GameStatus>("all");
   const [dialog, setDialog] = useState<Dialog>(null);
   const [subject, setSubject] = useState("");
@@ -132,6 +132,7 @@ export function AllGamesAdminPanel({ games: initialGames, isSuperAdmin }: { game
           <option value="all">{t("all_platforms")}</option>
           <option value="steam">Steam</option>
           <option value="itch">itch.io</option>
+          <option value="mobile">{t("platform_mobile")}</option>
         </select>
         <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label={t("filter_status")} className={selectClass}>
           <option value="all">{t("all_statuses")}</option>
@@ -149,7 +150,7 @@ export function AllGamesAdminPanel({ games: initialGames, isSuperAdmin }: { game
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-eg-heading">{game.title}</p>
                   <p className="truncate text-[11px] text-eg-muted">
-                    {game.developer_name} · {game.platform === "itch" ? "itch.io" : "Steam"} · {game.owned ? t("has_owner") : t("no_owner")}
+                    {game.developer_name} · {game.platform === "itch" ? "itch.io" : game.platform === "mobile" ? t("platform_mobile") : "Steam"} · {game.owned ? t("has_owner") : t("no_owner")}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
