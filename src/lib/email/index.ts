@@ -5,7 +5,7 @@ import "server-only";
  *
  * Needs two server-only environment variables:
  *   RESEND_API_KEY  an API key with "Sending access"
- *   EMAIL_FROM      a sender on a verified domain, e.g. "EGGameDB <noreply@eggamedb.com>"
+ *   EMAIL_FROM      a sender on a verified domain, e.g. "EGGameDB <noreply@mail.eggamedb.com>"
  * Without them nothing is sent and the caller gets { sent: false, reason: "not_configured" }.
  * Sending never throws: an email problem must not undo the action that triggered it.
  */

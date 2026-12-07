@@ -2,7 +2,7 @@
 --
 -- 1) games.coming_soon: a developer marks a game as announced but not out yet.
 --    Steam games with no release date and no price are marked coming soon.
--- 2) 21 free and paid itch.io games: xZYADx's games (without the two
+-- 2) 21 free and paid itch.io games: ZyadDev's games (without the two
 --    courses) and games by Egyptian developers on itch.io (Hawk Games Studio,
 --    Bright Studio, Khaledelsayed, Pharaohs Game Studio, Halal Games Studio).
 --    They belong to no account until the developer claims them.
@@ -30,7 +30,7 @@ WHERE platform = 'steam' AND coming_soon = false AND is_free = false
 -- 2) itch.io games
 -- ============================================================
 
--- I am Gomgoma (xZYADx)
+-- I am Gomgoma (ZyadDev)
 INSERT INTO public.games (
   slug, title, title_ar, short_description, short_description_ar, long_description,
   platform, itch_url, header_image, capsule_image, screenshots, videos, tags, genres,
@@ -54,10 +54,10 @@ SELECT 'i-am-gomgoma', 'I am Gomgoma', NULL,
   '[{"id":"itch-0","path_full":"https://img.itch.zone/aW1hZ2UvNDM4NTQ0My8yNjE4MDcyMS5wbmc=/original/NQvEd8.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvNDM4NTQ0My8yNjE4MDcyMS5wbmc=/347x500/OLH3L8.png"},{"id":"itch-1","path_full":"https://img.itch.zone/aW1hZ2UvNDM4NTQ0My8yNjE4MDQ2MS5wbmc=/original/T%2FF2Fh.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvNDM4NTQ0My8yNjE4MDQ2MS5wbmc=/347x500/eQ7gd5.png"},{"id":"itch-2","path_full":"https://img.itch.zone/aW1hZ2UvNDM4NTQ0My8yNjE4MDQ2Mi5wbmc=/original/v4YEDe.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvNDM4NTQ0My8yNjE4MDQ2Mi5wbmc=/347x500/2YAfLj.png"}]'::jsonb,
   '[{"id":"yt-0x5WAA9jXO0","name":"Trailer","youtube_id":"0x5WAA9jXO0","vimeo_id":null,"mp4_url":null,"webm_url":null,"thumbnail":"https://i.ytimg.com/vi/0x5WAA9jXO0/hqdefault.jpg"}]'::jsonb,
   ARRAY['3D', 'Horror', 'Short', 'Streaming', 'Unreal Engine']::text[], ARRAY['Puzzle']::text[],
-  NULL, false, NULL, 'xZYADx', 'approved', now(), true, NULL
+  NULL, false, NULL, 'ZyadDev', 'approved', now(), true, NULL
 WHERE NOT EXISTS (SELECT 1 FROM public.games WHERE lower(itch_url) = lower('https://xzyadx.itch.io/gomgoma') OR slug = 'i-am-gomgoma');
 
--- L3ba OpenWorld (xZYADx)
+-- L3ba OpenWorld (ZyadDev)
 INSERT INTO public.games (
   slug, title, title_ar, short_description, short_description_ar, long_description,
   platform, itch_url, header_image, capsule_image, screenshots, videos, tags, genres,
@@ -74,10 +74,10 @@ SELECT 'l3ba-openworld', 'L3ba OpenWorld', U&'\0644\0639\0628\0629 \0639\0627\06
   '[{"id":"itch-0","path_full":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI2OS5wbmc=/original/uR2bLT.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI2OS5wbmc=/347x500/mDEcbJ.png"},{"id":"itch-1","path_full":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI3NC5wbmc=/original/EhqOjZ.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI3NC5wbmc=/347x500/pqOSy2.png"},{"id":"itch-2","path_full":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI3MS5wbmc=/original/H8g3nR.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI3MS5wbmc=/347x500/NZv43H.png"},{"id":"itch-3","path_full":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI3MC5wbmc=/original/8Odgoh.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI3MC5wbmc=/347x500/k37sdJ.png"},{"id":"itch-4","path_full":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI3My5wbmc=/original/u4bxMG.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI3My5wbmc=/347x500/m4bzkH.png"},{"id":"itch-5","path_full":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI3Mi5wbmc=/original/zj92a9.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMzI5NjMxMi8xOTY4NjI3Mi5wbmc=/347x500/cA7FEJ.png"}]'::jsonb,
   '[{"id":"yt-E6N1qrEUkRE","name":"Trailer","youtube_id":"E6N1qrEUkRE","vimeo_id":null,"mp4_url":null,"webm_url":null,"thumbnail":"https://i.ytimg.com/vi/E6N1qrEUkRE/hqdefault.jpg"}]'::jsonb,
   ARRAY['3D', 'Exploration', 'Fantasy', 'Hidden Object', 'Parkour', 'Relaxing', 'Speedrun', 'Unreal Engine', 'Walking simulator']::text[], ARRAY['Adventure']::text[],
-  NULL, false, NULL, 'xZYADx', 'approved', now(), true, NULL
+  NULL, false, NULL, 'ZyadDev', 'approved', now(), true, NULL
 WHERE NOT EXISTS (SELECT 1 FROM public.games WHERE lower(itch_url) = lower('https://xzyadx.itch.io/l3baopenworld') OR slug = 'l3ba-openworld');
 
--- L3BA RO3B (xZYADx)
+-- L3BA RO3B (ZyadDev)
 INSERT INTO public.games (
   slug, title, title_ar, short_description, short_description_ar, long_description,
   platform, itch_url, header_image, capsule_image, screenshots, videos, tags, genres,
@@ -107,10 +107,10 @@ SELECT 'l3ba-ro3b', 'L3BA RO3B', U&'\0644\0639\0628\0629 \0631\0639\0628',
   '[{"id":"itch-0","path_full":"https://img.itch.zone/aW1hZ2UvMjgzMzk0Ni8xNzA0MDU2OS5wbmc=/347x500/AXIDiV.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjgzMzk0Ni8xNzA0MDU2OS5wbmc=/347x500/AXIDiV.png"},{"id":"itch-1","path_full":"https://img.itch.zone/aW1hZ2UvMjgzMzk0Ni8xNzA0MDU4NS5wbmc=/347x500/szz1Ly.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjgzMzk0Ni8xNzA0MDU4NS5wbmc=/347x500/szz1Ly.png"},{"id":"itch-2","path_full":"https://img.itch.zone/aW1hZ2UvMjgzMzk0Ni8xNzA0MDU3NC5wbmc=/347x500/U%2Bei6I.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjgzMzk0Ni8xNzA0MDU3NC5wbmc=/347x500/U%2Bei6I.png"},{"id":"itch-3","path_full":"https://img.itch.zone/aW1hZ2UvMjgzMzk0Ni8xNzA0MDU3NS5wbmc=/347x500/86D0du.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjgzMzk0Ni8xNzA0MDU3NS5wbmc=/347x500/86D0du.png"},{"id":"itch-4","path_full":"https://img.itch.zone/aW1hZ2UvMjgzMzk0Ni8xNzA0MDU3Ny5wbmc=/347x500/FRvugN.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjgzMzk0Ni8xNzA0MDU3Ny5wbmc=/347x500/FRvugN.png"}]'::jsonb,
   '[{"id":"yt--fN6heBVX_s","name":"Trailer","youtube_id":"-fN6heBVX_s","vimeo_id":null,"mp4_url":null,"webm_url":null,"thumbnail":"https://i.ytimg.com/vi/-fN6heBVX_s/hqdefault.jpg"}]'::jsonb,
   ARRAY['3D', 'Atmospheric', 'Dark', 'Escape Game', 'Horror', 'Indie', 'Psychological Horror', 'Short', 'Survival Horror', 'Unreal Engine']::text[], ARRAY['Adventure']::text[],
-  NULL, false, NULL, 'xZYADx', 'approved', now(), true, NULL
+  NULL, false, NULL, 'ZyadDev', 'approved', now(), true, NULL
 WHERE NOT EXISTS (SELECT 1 FROM public.games WHERE lower(itch_url) = lower('https://xzyadx.itch.io/l3ba-ro3b') OR slug = 'l3ba-ro3b');
 
--- Beware Of Buildings (xZYADx)
+-- Beware Of Buildings (ZyadDev)
 INSERT INTO public.games (
   slug, title, title_ar, short_description, short_description_ar, long_description,
   platform, itch_url, header_image, capsule_image, screenshots, videos, tags, genres,
@@ -126,10 +126,10 @@ SELECT 'beware-of-buildings', 'Beware Of Buildings', NULL,
   '[{"id":"itch-0","path_full":"https://img.itch.zone/aW1hZ2UvMjYyNzg5OS8xNTY1Nzk3Ni5wbmc=/347x500/QWh3RP.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyNzg5OS8xNTY1Nzk3Ni5wbmc=/347x500/QWh3RP.png"},{"id":"itch-1","path_full":"https://img.itch.zone/aW1hZ2UvMjYyNzg5OS8xNTY1Nzk3MS5wbmc=/347x500/3IMBvR.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyNzg5OS8xNTY1Nzk3MS5wbmc=/347x500/3IMBvR.png"},{"id":"itch-2","path_full":"https://img.itch.zone/aW1hZ2UvMjYyNzg5OS8xNTY1Nzk3OC5wbmc=/347x500/vpZmrH.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyNzg5OS8xNTY1Nzk3OC5wbmc=/347x500/vpZmrH.png"}]'::jsonb,
   '[]'::jsonb,
   ARRAY['platformer']::text[], ARRAY['Platformer']::text[],
-  NULL, false, NULL, 'xZYADx', 'approved', now(), true, NULL
+  NULL, false, NULL, 'ZyadDev', 'approved', now(), true, NULL
 WHERE NOT EXISTS (SELECT 1 FROM public.games WHERE lower(itch_url) = lower('https://xzyadx.itch.io/beware-of-buildings') OR slug = 'beware-of-buildings');
 
--- Tanks Battle (xZYADx)
+-- Tanks Battle (ZyadDev)
 INSERT INTO public.games (
   slug, title, title_ar, short_description, short_description_ar, long_description,
   platform, itch_url, header_image, capsule_image, screenshots, videos, tags, genres,
@@ -145,10 +145,10 @@ SELECT 'tanks-battle', 'Tanks Battle', NULL,
   '[]'::jsonb,
   '[]'::jsonb,
   ARRAY['Multiplayer', 'Tactical', 'Top-Down', 'Unity']::text[], ARRAY['Action', 'Shooter']::text[],
-  NULL, false, NULL, 'xZYADx', 'approved', now(), true, NULL
+  NULL, false, NULL, 'ZyadDev', 'approved', now(), true, NULL
 WHERE NOT EXISTS (SELECT 1 FROM public.games WHERE lower(itch_url) = lower('https://xzyadx.itch.io/tanks-battle') OR slug = 'tanks-battle');
 
--- Wizards Fight ! (xZYADx)
+-- Wizards Fight ! (ZyadDev)
 INSERT INTO public.games (
   slug, title, title_ar, short_description, short_description_ar, long_description,
   platform, itch_url, header_image, capsule_image, screenshots, videos, tags, genres,
@@ -165,10 +165,10 @@ SELECT 'wizards-fight', 'Wizards Fight !', NULL,
   '[]'::jsonb,
   '[]'::jsonb,
   ARRAY['2D', 'Casual', 'Massively multiplayer', 'Multiplayer', 'Pixel Art']::text[], ARRAY['Fighting', 'Action', 'Platformer', 'Shooter']::text[],
-  NULL, false, NULL, 'xZYADx', 'approved', now(), true, NULL
+  NULL, false, NULL, 'ZyadDev', 'approved', now(), true, NULL
 WHERE NOT EXISTS (SELECT 1 FROM public.games WHERE lower(itch_url) = lower('https://xzyadx.itch.io/wizards-fight') OR slug = 'wizards-fight');
 
--- Knight's Honor (xZYADx)
+-- Knight's Honor (ZyadDev)
 INSERT INTO public.games (
   slug, title, title_ar, short_description, short_description_ar, long_description,
   platform, itch_url, header_image, capsule_image, screenshots, videos, tags, genres,
@@ -184,10 +184,10 @@ SELECT 'knights-honor', 'Knight''s Honor', NULL,
   '[{"id":"itch-0","path_full":"https://img.itch.zone/aW1hZ2UvMjYyMjcxOC8xNTYyNTIzMS5wbmc=/347x500/CbOVD1.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyMjcxOC8xNTYyNTIzMS5wbmc=/347x500/CbOVD1.png"},{"id":"itch-1","path_full":"https://img.itch.zone/aW1hZ2UvMjYyMjcxOC8xNTYyNTIzMi5wbmc=/347x500/D6cPOe.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyMjcxOC8xNTYyNTIzMi5wbmc=/347x500/D6cPOe.png"},{"id":"itch-2","path_full":"https://img.itch.zone/aW1hZ2UvMjYyMjcxOC8xNTYyNTIzMC5wbmc=/347x500/%2BhLDIU.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyMjcxOC8xNTYyNTIzMC5wbmc=/347x500/%2BhLDIU.png"},{"id":"itch-3","path_full":"https://img.itch.zone/aW1hZ2UvMjYyMjcxOC8xNTYyNTIzMy5wbmc=/347x500/YeCIla.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyMjcxOC8xNTYyNTIzMy5wbmc=/347x500/YeCIla.png"},{"id":"itch-4","path_full":"https://img.itch.zone/aW1hZ2UvMjYyMjcxOC8xNTYyNTIyOS5wbmc=/347x500/F1fHoe.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyMjcxOC8xNTYyNTIyOS5wbmc=/347x500/F1fHoe.png"}]'::jsonb,
   '[]'::jsonb,
   ARRAY['2D', 'Boss battle', 'Monsters', 'Pixel Art', 'Short']::text[], ARRAY['Shooter', 'Action']::text[],
-  NULL, false, NULL, 'xZYADx', 'approved', now(), true, NULL
+  NULL, false, NULL, 'ZyadDev', 'approved', now(), true, NULL
 WHERE NOT EXISTS (SELECT 1 FROM public.games WHERE lower(itch_url) = lower('https://xzyadx.itch.io/knights-honor') OR slug = 'knights-honor');
 
--- Helix Jumper (xZYADx)
+-- Helix Jumper (ZyadDev)
 INSERT INTO public.games (
   slug, title, title_ar, short_description, short_description_ar, long_description,
   platform, itch_url, header_image, capsule_image, screenshots, videos, tags, genres,
@@ -204,10 +204,10 @@ SELECT 'helix-jumper', 'Helix Jumper', NULL,
   '[{"id":"itch-0","path_full":"https://img.itch.zone/aW1hZ2UvMjYyMTMxNi8xNTYxNjc5MS5wbmc=/347x500/muQLs9.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyMTMxNi8xNTYxNjc5MS5wbmc=/347x500/muQLs9.png"},{"id":"itch-1","path_full":"https://img.itch.zone/aW1hZ2UvMjYyMTMxNi8xNTYxNjc5Mi5wbmc=/347x500/cDlQg7.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyMTMxNi8xNTYxNjc5Mi5wbmc=/347x500/cDlQg7.png"},{"id":"itch-2","path_full":"https://img.itch.zone/aW1hZ2UvMjYyMTMxNi8xNTYxNjc5My5wbmc=/347x500/BIDPVF.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyMTMxNi8xNTYxNjc5My5wbmc=/347x500/BIDPVF.png"},{"id":"itch-3","path_full":"https://img.itch.zone/aW1hZ2UvMjYyMTMxNi8xNTYxNjc5NC5wbmc=/347x500/iZ0TYB.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjYyMTMxNi8xNTYxNjc5NC5wbmc=/347x500/iZ0TYB.png"}]'::jsonb,
   '[]'::jsonb,
   ARRAY['android', 'Hyper-Casual', 'Unity']::text[], ARRAY['Platformer', 'Puzzle']::text[],
-  NULL, false, NULL, 'xZYADx', 'approved', now(), true, NULL
+  NULL, false, NULL, 'ZyadDev', 'approved', now(), true, NULL
 WHERE NOT EXISTS (SELECT 1 FROM public.games WHERE lower(itch_url) = lower('https://xzyadx.itch.io/helix-jumper') OR slug = 'helix-jumper');
 
--- GOLF CHALLENGE ! (xZYADx)
+-- GOLF CHALLENGE ! (ZyadDev)
 INSERT INTO public.games (
   slug, title, title_ar, short_description, short_description_ar, long_description,
   platform, itch_url, header_image, capsule_image, screenshots, videos, tags, genres,
@@ -225,10 +225,10 @@ SELECT 'golf-challenge', 'GOLF CHALLENGE !', NULL,
   '[{"id":"itch-0","path_full":"https://img.itch.zone/aW1hZ2UvMjI2MDY3NC8xMzQwMjg3Ni5qcGc=/347x500/yUy4qC.jpg","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjI2MDY3NC8xMzQwMjg3Ni5qcGc=/347x500/yUy4qC.jpg"},{"id":"itch-1","path_full":"https://img.itch.zone/aW1hZ2UvMjI2MDY3NC8xMzQwMjg4MS5wbmc=/347x500/fmwqtg.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjI2MDY3NC8xMzQwMjg4MS5wbmc=/347x500/fmwqtg.png"},{"id":"itch-2","path_full":"https://img.itch.zone/aW1hZ2UvMjI2MDY3NC8xMzQwMjg4My5wbmc=/347x500/u%2BuFHc.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjI2MDY3NC8xMzQwMjg4My5wbmc=/347x500/u%2BuFHc.png"},{"id":"itch-3","path_full":"https://img.itch.zone/aW1hZ2UvMjI2MDY3NC8xMzQwMjg4NC5wbmc=/347x500/XSbFUJ.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjI2MDY3NC8xMzQwMjg4NC5wbmc=/347x500/XSbFUJ.png"}]'::jsonb,
   '[]'::jsonb,
   ARRAY['2D', 'Funny', 'Golf', 'Horror', 'Music', 'Short', 'Top-Down']::text[], ARRAY['Sports', 'Puzzle', 'Simulation']::text[],
-  NULL, false, NULL, 'xZYADx', 'approved', now(), true, NULL
+  NULL, false, NULL, 'ZyadDev', 'approved', now(), true, NULL
 WHERE NOT EXISTS (SELECT 1 FROM public.games WHERE lower(itch_url) = lower('https://xzyadx.itch.io/golf-challenge') OR slug = 'golf-challenge');
 
--- Escape ! (xZYADx)
+-- Escape ! (ZyadDev)
 INSERT INTO public.games (
   slug, title, title_ar, short_description, short_description_ar, long_description,
   platform, itch_url, header_image, capsule_image, screenshots, videos, tags, genres,
@@ -252,10 +252,10 @@ SELECT 'escape', 'Escape !', NULL,
   '[{"id":"itch-0","path_full":"https://img.itch.zone/aW1hZ2UvMjI1NDgwMC8xMzM2NzE3OC5qcGc=/original/D4QA1y.jpg","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjI1NDgwMC8xMzM2NzE3OC5qcGc=/347x500/8BOjXt.jpg"},{"id":"itch-1","path_full":"https://img.itch.zone/aW1hZ2UvMjI1NDgwMC8xMzM2NTYwOC5qcGc=/original/x8ggTB.jpg","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjI1NDgwMC8xMzM2NTYwOC5qcGc=/347x500/VGRhGI.jpg"}]'::jsonb,
   '[]'::jsonb,
   ARRAY['2D', 'Casual', 'escape', 'Escape Game', 'Mystery', 'Short', 'Simple', 'Speedrun']::text[], ARRAY['Puzzle', 'Strategy']::text[],
-  NULL, false, NULL, 'xZYADx', 'approved', now(), true, NULL
+  NULL, false, NULL, 'ZyadDev', 'approved', now(), true, NULL
 WHERE NOT EXISTS (SELECT 1 FROM public.games WHERE lower(itch_url) = lower('https://xzyadx.itch.io/escape') OR slug = 'escape');
 
--- Last Human (xZYADx)
+-- Last Human (ZyadDev)
 INSERT INTO public.games (
   slug, title, title_ar, short_description, short_description_ar, long_description,
   platform, itch_url, header_image, capsule_image, screenshots, videos, tags, genres,
@@ -272,7 +272,7 @@ SELECT 'last-human', 'Last Human', NULL,
   '[{"id":"itch-0","path_full":"https://img.itch.zone/aW1hZ2UvMjI1Mjk0Mi8xMzM1MzU5Ny5wbmc=/original/FrRXy1.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjI1Mjk0Mi8xMzM1MzU5Ny5wbmc=/347x500/ZoxC3X.png"},{"id":"itch-1","path_full":"https://img.itch.zone/aW1hZ2UvMjI1Mjk0Mi8xMzM1MzYwMi5wbmc=/original/PnMjlu.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjI1Mjk0Mi8xMzM1MzYwMi5wbmc=/347x500/%2FuJn9J.png"},{"id":"itch-2","path_full":"https://img.itch.zone/aW1hZ2UvMjI1Mjk0Mi8xMzM1MzYwNC5wbmc=/original/Vv%2Fdsp.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjI1Mjk0Mi8xMzM1MzYwNC5wbmc=/347x500/zJ3g%2Fp.png"},{"id":"itch-3","path_full":"https://img.itch.zone/aW1hZ2UvMjI1Mjk0Mi8xMzM1MzYwNi5wbmc=/original/DMCFBZ.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjI1Mjk0Mi8xMzM1MzYwNi5wbmc=/347x500/j%2BJQVp.png"},{"id":"itch-4","path_full":"https://img.itch.zone/aW1hZ2UvMjI1Mjk0Mi8xMzM1MzcxNC5wbmc=/original/bz9Fgz.png","path_thumbnail":"https://img.itch.zone/aW1hZ2UvMjI1Mjk0Mi8xMzM1MzcxNC5wbmc=/347x500/guq3o1.png"}]'::jsonb,
   '[]'::jsonb,
   ARRAY['Difficult', 'Roguelike', 'Short', 'Souls-like', 'Top down shooter', 'Unity', 'Zombies']::text[], ARRAY['Shooter', 'Action', 'Survival']::text[],
-  NULL, false, NULL, 'xZYADx', 'approved', now(), true, NULL
+  NULL, false, NULL, 'ZyadDev', 'approved', now(), true, NULL
 WHERE NOT EXISTS (SELECT 1 FROM public.games WHERE lower(itch_url) = lower('https://xzyadx.itch.io/last-human') OR slug = 'last-human');
 
 -- Multi Dudes (Hawk Games Studio)
