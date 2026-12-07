@@ -1,5 +1,4 @@
 import "server-only";
-import { sanitizeGameDescription } from "@/lib/security/sanitize-html";
 import { appStoreId, normalizeAppStoreUrl, normalizeGooglePlayUrl } from "@/lib/utils";
 import type { Screenshot, Video } from "@/types";
 
@@ -17,6 +16,9 @@ import type { Screenshot, Video } from "@/types";
  *
  * Only normalized store URLs are fetched, and redirects are not followed, so
  * the importer cannot be pointed at other hosts.
+ *
+ * Descriptions are returned as plain text, so the form's text box stays
+ * readable; saving turns the text into paragraphs (game-fields.ts).
  */
 
 export type MobileStore = "google_play" | "app_store";
@@ -62,19 +64,57 @@ function decodeHtml(value: string): string {
     .replace(/&amp;/g, "&");
 }
 
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/**
+ * Store description to clean plain text: <br> becomes a newline, every other
+ * tag is dropped (Play wraps links in <a>, sometimes bolds lines), entities are
+ * decoded, and runs of blank lines are collapsed.
+ */
+function descriptionText(raw: string): string {
+  return decodeHtml(raw.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>\s*<p[^>]*>/gi, "\n\n").replace(/<[^>]+>/g, ""))
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t\u00a0]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, 100_000);
 }
 
-/** Plain store text (paragraphs split by blank lines) to safe description HTML. */
-function textToHtml(text: string): string {
-  const paragraphs = text
-    .replace(/\r\n?/g, "\n")
-    .split(/\n{2,}/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean)
-    .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`);
-  return sanitizeGameDescription(paragraphs.join(""));
+/**
+ * Store categories mapped to the genre buttons of the submit form. Anything
+ * that does not map becomes a tag instead, so nothing is lost.
+ */
+const STORE_GENRES: Record<string, string> = {
+  action: "Action",
+  arcade: "Action",
+  adventure: "Adventure",
+  "role playing": "RPG",
+  "role-playing": "RPG",
+  strategy: "Strategy",
+  board: "Strategy",
+  card: "Strategy",
+  puzzle: "Puzzle",
+  word: "Puzzle",
+  trivia: "Puzzle",
+  simulation: "Simulation",
+  sports: "Sports",
+  casual: "Casual",
+  family: "Casual",
+  music: "Casual",
+  racing: "Racing",
+  educational: "Educational",
+  education: "Educational",
+};
+
+function splitGenres(labels: string[]): { genres: string[]; tags: string[] } {
+  const genres: string[] = [];
+  const tags: string[] = [];
+  for (const label of labels) {
+    const clean = label.trim();
+    if (!clean) continue;
+    const genre = STORE_GENRES[clean.toLowerCase()];
+    if (genre) { if (!genres.includes(genre)) genres.push(genre); }
+    else if (!tags.some((tag) => tag.toLowerCase() === clean.toLowerCase())) tags.push(clean);
+  }
+  return { genres: genres.slice(0, 5), tags: tags.slice(0, 10) };
 }
 
 /** First sentence or line, cut to fit the 500-character short description. */
@@ -150,13 +190,16 @@ export async function fetchAppStoreGame(input: string): Promise<MobileImportResu
   const shots = [...(app.screenshotUrls ?? []), ...(app.ipadScreenshotUrls ?? [])].filter((src) => APPLE_IMAGE.test(src));
   const screenshots: Screenshot[] = shots.slice(0, 20).map((src, index) => ({
     id: `appstore-${index}`,
-    path_full: src,
+    // The lookup API returns small (392x696) images; ask Apple for the full size.
+    path_full: appleImage(src, appleIsLandscape(src) ? "1920x1080bb" : "1080x1920bb"),
     path_thumbnail: appleImage(src, appleIsLandscape(src) ? "600x338bb" : "338x600bb"),
   }));
   const icon = app.artworkUrl512 && APPLE_IMAGE.test(app.artworkUrl512) ? app.artworkUrl512 : null;
   // Cards and the game page header are landscape; prefer a landscape screenshot.
-  const header = shots.find(appleIsLandscape) ?? shots[0] ?? icon;
-  const description = app.description ?? "";
+  const landscape = shots.find(appleIsLandscape);
+  const header = landscape ? appleImage(landscape, "1920x1080bb") : screenshots[0]?.path_full ?? icon;
+  const description = descriptionText(app.description ?? "");
+  const { genres, tags } = splitGenres((app.genres ?? []).filter((genre) => genre !== "Games" && genre !== "Entertainment"));
   const price = typeof app.price === "number" ? app.price : null;
 
   return {
@@ -164,15 +207,15 @@ export async function fetchAppStoreGame(input: string): Promise<MobileImportResu
       store: "app_store",
       title: app.trackName,
       short_description: shortFrom(description),
-      long_description: textToHtml(description),
+      long_description: description,
       google_play_url: null,
       app_store_url: url,
       header_image: header,
       capsule_image: header,
       screenshots,
       videos: [],
-      genres: (app.genres ?? []).filter((genre) => genre !== "Games" && genre !== "Entertainment").slice(0, 5),
-      tags: [],
+      genres,
+      tags,
       release_date: app.releaseDate ? app.releaseDate.slice(0, 10) : null,
       developer_name: app.artistName ?? "",
       is_free: price === 0,
@@ -210,6 +253,29 @@ function playIsLandscape(url: string): boolean {
 function playGenre(category: string | undefined): string | null {
   if (!category?.startsWith("GAME_")) return null;
   return category.slice(5).toLowerCase().split("_").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
+}
+
+/**
+ * The category and tag chips under the title ("Strategy", "Tower defense",
+ * "Multiplayer"...). The first chip is the category.
+ */
+function playChips(html: string): string[] {
+  return [...html.matchAll(/<span[^>]*class="VfPpkd-vQzf8d"[^>]*>([^<]{2,40})<\/span><a[^>]*href="\/store\/(?:apps\/category\/[A-Z_]+|search\?[^"]*)"/g)]
+    .map((match) => decodeHtml(match[1]).trim());
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * Release date from the page's embedded data, where it sits right before the
+ * install count: ["Oct 12, 2026",[seconds,nanos]],null,null,["1,000+". The
+ * page itself shows only "Updated on", which is not the release date.
+ */
+function playReleaseDate(html: string): string | null {
+  const match = html.match(/\["(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4})",\[\d+,\d+\]\],null,null,\["[\d,+]+"/);
+  if (!match) return null;
+  const month = String(MONTHS.indexOf(match[1]) + 1).padStart(2, "0");
+  return `${match[3]}-${month}-${match[2].padStart(2, "0")}`;
 }
 
 function playJsonLd(html: string): PlayJsonLd | null {
@@ -254,27 +320,30 @@ export async function fetchGooglePlayGame(input: string): Promise<MobileImportRe
   const header = landscape ? playImage(landscape, "w1920") : screenshots[0]?.path_full ?? icon;
 
   const descriptionHtml = html.match(/<div[^>]*data-g-id="description"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? "";
-  const description = decodeHtml(descriptionHtml.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, ""));
+  const description = descriptionText(descriptionHtml);
+  const summary = app.description ? descriptionText(app.description) : "";
   const price = Number(app.offers?.[0]?.price ?? NaN);
   const inUsd = app.offers?.[0]?.priceCurrency === "USD";
-  const genre = playGenre(app.applicationCategory);
+  // Category chip first, then tag chips; fall back to the JSON-LD category.
+  const chips = playChips(html);
+  const category = playGenre(app.applicationCategory);
+  const { genres, tags } = splitGenres(chips.length ? chips : category ? [category] : []);
 
   return {
     data: {
       store: "google_play",
       title: decodeHtml(app.name),
-      short_description: (app.description ? decodeHtml(app.description) : shortFrom(description)).slice(0, 500),
-      long_description: textToHtml(description || app.description || ""),
+      short_description: (summary || shortFrom(description)).slice(0, 500),
+      long_description: description || summary,
       google_play_url: url,
       app_store_url: null,
       header_image: header,
       capsule_image: header,
       screenshots,
       videos: youtubeVideos(html),
-      genres: genre ? [genre] : [],
-      tags: [],
-      // The Play page shows only the last update date, not the release date.
-      release_date: null,
+      genres,
+      tags,
+      release_date: playReleaseDate(html),
       developer_name: app.author?.name ? decodeHtml(app.author.name) : "",
       is_free: price === 0,
       price_usd: inUsd && price > 0 ? price : null,

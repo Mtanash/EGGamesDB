@@ -49,7 +49,8 @@ export function GameScreenshots({ screenshots, title, fallbackImage }: GameScree
         full: screenshot.path_full,
         thumbnail: screenshot.path_thumbnail || screenshot.path_full,
         alt: t("screenshot_label", { index: index + 1 }),
-        contain: false,
+        // Contain, not cover: portrait phone screenshots would lose most of the picture.
+        contain: true,
       }))
     : fallbackImage
       ? [
@@ -136,6 +137,7 @@ export function GameScreenshots({ screenshots, title, fallbackImage }: GameScree
             alt={active.alt}
             fill
             sizes="(max-width: 1024px) 100vw, 720px"
+            quality={90}
             className={active.contain ? "object-contain" : "object-cover"}
           />
         </div>
@@ -256,6 +258,7 @@ export function GameScreenshots({ screenshots, title, fallbackImage }: GameScree
               alt={active.alt}
               fill
               sizes="90vw"
+              quality={90}
               className="object-contain"
             />
           </div>

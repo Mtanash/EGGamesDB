@@ -54,7 +54,10 @@ export async function proxy(incoming: NextRequest) {
 
     if (!user) {
       const locale = pathname.split("/")[1] || "en";
-      return withCsp(NextResponse.redirect(new URL(`/${locale}/login`, request.url)), csp);
+      // Come back to this page after signing in (the login page validates it).
+      const loginUrl = new URL(`/${locale}/login`, request.url);
+      loginUrl.searchParams.set("next", `${withoutLocale}${request.nextUrl.search}`);
+      return withCsp(NextResponse.redirect(loginUrl), csp);
     }
 
     if (isAdmin) {

@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { Lock, Mail } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { safeNextPath } from "@/lib/utils";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { createClient } from "@/lib/supabase/client";
@@ -21,6 +22,8 @@ export default function LoginPage() {
   const searchParams = useSearchParams();
   const confirmFailed = searchParams.get("error") === "confirm_failed";
   const emailConfirmed = searchParams.get("confirmed") === "1";
+  // The page that sent the user here (set by proxy.ts), or the home page.
+  const next = safeNextPath(searchParams.get("next")) ?? "/";
   const router = useRouter();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
@@ -42,8 +45,9 @@ export default function LoginPage() {
     }
 
     toast.success(t("login_success"));
-    router.push("/");
-    router.refresh();
+    // No router.refresh() here: it cancels the navigation and leaves the user
+    // on the login page. The destination renders fresh with the new session.
+    router.replace(next);
   };
 
   return (

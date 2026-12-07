@@ -1,6 +1,6 @@
 import "server-only";
 import { sanitizeGameDescription } from "@/lib/security/sanitize-html";
-import { htmlToText, normalizeAppStoreUrl, normalizeGooglePlayUrl, normalizeItchUrl } from "@/lib/utils";
+import { containsHtml, htmlToText, normalizeAppStoreUrl, normalizeGooglePlayUrl, normalizeItchUrl, plainTextToHtml } from "@/lib/utils";
 import type { GameSubmissionInput } from "@/lib/validators/game";
 
 /**
@@ -20,8 +20,8 @@ export function gameFieldsFromSubmission(data: GameSubmissionInput) {
     title_ar: data.title_ar,
     short_description: data.short_description,
     short_description_ar: data.short_description_ar,
-    long_description: sanitizeGameDescription(data.long_description),
-    long_description_ar: sanitizeGameDescription(data.long_description_ar),
+    long_description: descriptionHtml(data.long_description),
+    long_description_ar: descriptionHtml(data.long_description_ar),
     steam_app_id: steam ? data.steam_app_id || null : null,
     steam_url: steam ? data.steam_url || null : null,
     itch_url: itch && data.itch_url ? normalizeItchUrl(data.itch_url) : null,
@@ -44,6 +44,16 @@ export function gameFieldsFromSubmission(data: GameSubmissionInput) {
     mac_requirements: mobile ? null : requirements(data.mac_requirements?.minimum, data.mac_requirements?.recommended),
     linux_requirements: mobile ? null : requirements(data.linux_requirements?.minimum, data.linux_requirements?.recommended),
   };
+}
+
+/**
+ * Descriptions are stored and shown as HTML. Steam and itch.io imports are
+ * already HTML; plain text (typed by hand or imported from a mobile store)
+ * becomes paragraphs so its line breaks survive.
+ */
+function descriptionHtml(value: string | null | undefined) {
+  if (!value) return sanitizeGameDescription(value);
+  return sanitizeGameDescription(containsHtml(value) ? value : plainTextToHtml(value));
 }
 
 /** Requirements are kept as plain text; null when nothing was entered. */

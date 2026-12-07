@@ -124,6 +124,56 @@ export function appStoreId(input: string): string | null {
   return normalizeAppStoreUrl(input)?.match(/id(\d+)$/)?.[1] ?? null;
 }
 
+/**
+ * A safe page to return to after signing in: an internal path like
+ * "/submit?platform=mobile", without the locale prefix. Anything else (full
+ * URLs, "//host", backslashes) returns null, so the login page cannot be used
+ * as an open redirect.
+ */
+export function safeNextPath(value: string | null | undefined): string | null {
+  if (!value || value.length > 500) return null;
+  if (!value.startsWith("/") || value.startsWith("//") || /[\\\s]/.test(value)) return null;
+  if (/^\/(login|register)(\/|\?|$)/.test(value)) return null;
+  return value;
+}
+
+/** True when the text has at least one HTML tag, e.g. a Steam or itch.io description. */
+export function containsHtml(value: string): boolean {
+  return /<\/?[a-z][a-z0-9]*\b[^>]*>/i.test(value);
+}
+
+/**
+ * Plain text (as typed in the form or imported from a mobile store) to
+ * description HTML: blank lines split paragraphs, single newlines become <br>.
+ * Game pages render descriptions as HTML, where raw newlines would collapse.
+ */
+export function plainTextToHtml(text: string): string {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .map((paragraph) => `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>")}</p>`)
+    .join("");
+}
+
+/**
+ * The reverse of plainTextToHtml, for editing: description HTML made only of
+ * <p> and <br> goes back to plain text. Returns null for richer HTML (Steam
+ * lists, images, headings), which the form keeps as HTML.
+ */
+export function simpleHtmlToText(html: string): string | null {
+  const tags = html.match(/<[^>]+>/g) ?? [];
+  if (!tags.every((tag) => /^<\/?(p|br)\s*\/?>$/i.test(tag))) return null;
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>\s*<p>/gi, "\n\n")
+    .replace(/<\/?p>/gi, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .trim();
+}
+
 export function extractYoutubeId(url: string): string | null {
   const match = url.match(
     /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/

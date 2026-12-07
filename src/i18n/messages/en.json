@@ -237,7 +237,15 @@
     "mobile_empty": "No mobile games yet. Be the first studio to add one.",
     "mobile_devs_link": "Mobile developers",
     "get_on_google_play": "Get it on Google Play",
-    "get_on_app_store": "Download on the App Store"
+    "get_on_app_store": "Download on the App Store",
+    "preview_title": "Preview",
+    "preview_pending": "This page is not public yet. Only you and the admins can see it until the game is approved.",
+    "preview_draft": "This is a draft. Only you and the admins can see it. Send it for review when it is ready.",
+    "preview_rejected": "This game was not approved. Only you and the admins can see this page. Edit it and send it again.",
+    "preview_reason": "Reason",
+    "preview_edit": "Edit game",
+    "badge_google_play": "Get it on",
+    "badge_app_store": "Download on the"
   },
   "demo": {
     "notice": "Demo catalog: sample listings are shown while the database is empty. Real approved games replace them automatically.",
@@ -814,7 +822,15 @@
     "google_play_url_placeholder": "https://play.google.com/store/apps/details?id=com.studio.game",
     "app_store_url_label": "App Store page",
     "app_store_url_placeholder": "https://apps.apple.com/app/id123456789",
-    "mobile_links_hint": "Add at least one: Google Play, the App Store, or both. You can add the other store later."
+    "mobile_links_hint": "Add at least one: Google Play, the App Store, or both. You can add the other store later.",
+    "edit_title": "Edit {title}",
+    "edit_intro": "Saving sends your changes for review again. You can also keep them as a draft.",
+    "edit_live_title": "This game is live",
+    "edit_live_desc": "Approved games are changed by the EGGameDB admins. Send us what should change and we will update it.",
+    "edit_missing_title": "Game not found",
+    "edit_missing_desc": "This game does not exist or is not on your account.",
+    "back_to_dashboard": "Back to dashboard",
+    "contact_admins": "Contact the admins"
   },
   "developers": {
     "title": "Egyptian Developers",

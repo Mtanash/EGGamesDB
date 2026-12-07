@@ -214,7 +214,7 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
   const errorsList = Object.entries(errors).filter(([key]) => key !== "root").map(([key, value]) => <li key={key}>{String(value?.message ?? "")}</li>);
   return (
     <div dir={locale === "ar" ? "rtl" : "ltr"}>
-      <div className="mb-8"><h1 className="text-3xl font-black text-eg-heading mb-2">{adminEdit ? t("admin_edit_title", { title: initialData?.title ?? "" }) : t("title")}</h1><p className="text-eg-text-sub">{adminEdit ? t("admin_edit_intro") : t("intro")}</p></div>
+      <div className="mb-8"><h1 className="text-3xl font-black text-eg-heading mb-2">{adminEdit ? t("admin_edit_title", { title: initialData?.title ?? "" }) : gameId ? t("edit_title", { title: initialData?.title ?? "" }) : t("title")}</h1><p className="text-eg-text-sub">{adminEdit ? t("admin_edit_intro") : gameId ? t("edit_intro") : t("intro")}</p></div>
       <fieldset className="mb-6">
         <legend className="block text-sm font-medium text-eg-text-sub mb-2">{t("platform")}</legend>
         <div role="radiogroup" aria-label={t("platform")} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -287,7 +287,7 @@ export function GameSubmissionForm({ locale, initialData, gameId, defaultDevelop
           <p className="mt-1 text-xs text-eg-muted">{t("requirements_hint")}</p>
         </div>}
         <div className="flex items-center gap-6"><label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" className="w-4 h-4 accent-eg-gold" {...register("is_free")} /><span className="text-sm text-eg-text-sub">{t("is_free")}</span></label>{!isFree && <Input label={`${t("price")} (USD)`} type="number" step="0.01" min="0" className="max-w-32" error={fieldError("price_usd")} {...register("price_usd", { valueAsNumber: true })} />}</div>
-        <div className="flex gap-3 pt-4 border-t border-eg-border">{!adminEdit && <Button type="button" variant="secondary" loading={submitting} disabled={submitting} onClick={handleSubmit((d) => onSubmit(d, true), onInvalid)} className="gap-2"><Save size={16} /> {t("save_draft")}</Button>}<Button type="submit" loading={submitting} disabled={submitting} size="lg" className="flex-1 gap-2"><Send size={16} /> {adminEdit ? t("admin_save") : gameId ? t("update") : t("submit_review")}</Button></div>
+        <div className="flex gap-3 pt-4 border-t border-eg-border">{!adminEdit && <Button type="button" variant="secondary" size="lg" loading={submitting} disabled={submitting} onClick={handleSubmit((d) => onSubmit(d, true), onInvalid)} className="gap-2"><Save size={16} /> {t("save_draft")}</Button>}<Button type="submit" loading={submitting} disabled={submitting} size="lg" className="flex-1 gap-2"><Send size={16} /> {adminEdit ? t("admin_save") : gameId ? t("update") : t("submit_review")}</Button></div>
       </form>
     </div>
   );

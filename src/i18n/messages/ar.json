@@ -237,7 +237,15 @@
     "mobile_empty": "لا توجد ألعاب موبايل بعد. كن أول استوديو يضيف لعبة.",
     "mobile_devs_link": "مطورو الموبايل",
     "get_on_google_play": "احصل عليها من Google Play",
-    "get_on_app_store": "حمّلها من App Store"
+    "get_on_app_store": "حمّلها من App Store",
+    "preview_title": "معاينة",
+    "preview_pending": "هذه الصفحة ليست عامة بعد. لا يراها إلا أنت والمشرفون حتى تتم الموافقة على اللعبة.",
+    "preview_draft": "هذه مسودة. لا يراها إلا أنت والمشرفون. أرسلها للمراجعة عندما تكون جاهزة.",
+    "preview_rejected": "لم تتم الموافقة على هذه اللعبة. لا يرى هذه الصفحة إلا أنت والمشرفون. عدّلها وأرسلها مرة أخرى.",
+    "preview_reason": "السبب",
+    "preview_edit": "تعديل اللعبة",
+    "badge_google_play": "احصل عليها من",
+    "badge_app_store": "حمّلها من"
   },
   "demo": {
     "notice": "كتالوج تجريبي، تُعرض هذه القوائم كعيّنات ريثما تكون قاعدة البيانات فارغة، وستحلّ محلّها تلقائيًا الألعاب الحقيقية المعتمدة.",
@@ -814,7 +822,15 @@
     "google_play_url_placeholder": "https://play.google.com/store/apps/details?id=com.studio.game",
     "app_store_url_label": "صفحة App Store",
     "app_store_url_placeholder": "https://apps.apple.com/app/id123456789",
-    "mobile_links_hint": "أضف رابطاً واحداً على الأقل: Google Play أو App Store أو كليهما. يمكنك إضافة المتجر الآخر لاحقاً."
+    "mobile_links_hint": "أضف رابطاً واحداً على الأقل: Google Play أو App Store أو كليهما. يمكنك إضافة المتجر الآخر لاحقاً.",
+    "edit_title": "تعديل {title}",
+    "edit_intro": "الحفظ يرسل تعديلاتك للمراجعة مرة أخرى. ويمكنك أيضاً حفظها كمسودة.",
+    "edit_live_title": "هذه اللعبة منشورة",
+    "edit_live_desc": "يعدّل مشرفو EGGameDB الألعاب المنشورة. أرسل لنا ما تريد تغييره وسنحدّثه.",
+    "edit_missing_title": "اللعبة غير موجودة",
+    "edit_missing_desc": "هذه اللعبة غير موجودة أو ليست على حسابك.",
+    "back_to_dashboard": "العودة إلى لوحة التحكم",
+    "contact_admins": "تواصل مع المشرفين"
   },
   "developers": {
     "title": "المطورون المصريون",

@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { Gamepad2 } from "lucide-react";
+import { Clock, Gamepad2, PenLine, XCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/Badge";
 import { GamePrice, GameRating } from "@/components/games/GamePrice";
@@ -35,6 +36,7 @@ function localized(game: Game, locale: string) {
  * - `default` grid card (developer pages)
  */
 export function GameCard({ game, locale = "en", variant = "default", className }: GameCardProps) {
+  const ts = useTranslations("developer.status");
   const { title, description } = localized(game, locale);
   const image = game.header_image || game.capsule_image;
 
@@ -168,9 +170,21 @@ export function GameCard({ game, locale = "en", variant = "default", className }
             <Gamepad2 size={28} aria-hidden="true" />
           </span>
         )}
-        {game.status !== "approved" && (
+        {/* Studio cards show games under review; label them clearly over the image. */}
+        {game.status && game.status !== "approved" && (
           <span className="absolute start-2 top-2">
-            <Badge variant={game.status === "pending" ? "blue" : "red"}>{game.status}</Badge>
+            <Badge
+              variant="outline"
+              className={cn(
+                "gap-1 bg-black/80 font-semibold",
+                game.status === "pending" && "border-eg-gold/60 text-eg-gold",
+                game.status === "rejected" && "border-eg-red/60 text-red-300",
+                game.status === "draft" && "border-white/30 text-white"
+              )}
+            >
+              {game.status === "pending" ? <Clock size={11} aria-hidden="true" /> : game.status === "rejected" ? <XCircle size={11} aria-hidden="true" /> : <PenLine size={11} aria-hidden="true" />}
+              {ts(game.status)}
+            </Badge>
           </span>
         )}
         {/* Studio and profile pages list every store, so itch.io and mobile games are labelled. */}

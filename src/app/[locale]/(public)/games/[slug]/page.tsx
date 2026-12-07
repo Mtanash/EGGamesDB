@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
-import { createPublicClient } from "@/lib/supabase/server";
+import { createClient, createPublicClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
 import { GameDetailClient } from "@/components/games/GameDetailClient";
@@ -42,7 +42,8 @@ export async function generateMetadata({ params }: GamePageProps) {
   }
 
   const demo = findDemoGame(slug);
-  if (!demo) return {};
+  // Not public: a 404, or an owner/admin preview of a game under review. Never index it.
+  if (!demo) return { robots: { index: false, follow: false } };
   const title = locale === "ar" && demo.title_ar ? demo.title_ar : demo.title;
   const description = locale === "ar" && demo.short_description_ar ? demo.short_description_ar : demo.short_description;
   const image = demo.header_image ? [{ url: demo.header_image, alt: title }] : [];
@@ -73,6 +74,15 @@ export default async function GamePage({ params }: GamePageProps) {
     game = (data as Game | null) ?? null;
   } catch {
     game = null;
+  }
+
+  if (!game) {
+    // Not approved: the owner and admins see a preview (RLS returns the row
+    // only to them, through their session). Everyone else gets the 404 below.
+    const preview = await ownerPreview(slug);
+    if (preview) {
+      return <GameDetailClient game={preview} reviews={[]} relatedGames={[]} locale={locale} />;
+    }
   }
 
   if (!game) {
@@ -203,4 +213,22 @@ export default async function GamePage({ params }: GamePageProps) {
       <GameDetailClient game={game as Game} reviews={reviews ?? []} relatedGames={relatedGames} locale={locale} studioSlug={studioSlug} />
     </>
   );
+}
+
+/** The signed-in owner's (or an admin's) game that is not approved yet, or null. */
+async function ownerPreview(slug: string): Promise<Game | null> {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+    const { data } = await supabase
+      .from("games")
+      .select("*")
+      .eq("slug", slug)
+      .neq("status", "approved")
+      .maybeSingle();
+    return (data as Game | null) ?? null;
+  } catch {
+    return null;
+  }
 }
