@@ -8,6 +8,7 @@ import { DemoNotice } from "@/components/games/DemoNotice";
 import { DEMO_GAMES } from "@/lib/demo-games";
 import type { Game } from "@/types";
 import { SITE_URL, buildAlternates } from "@/lib/site";
+import { orderByNewestApproved, pickFeatured } from "@/lib/featured";
 
 interface HomeProps {
   params: Promise<{ locale: string }>;
@@ -48,18 +49,20 @@ export default async function HomePage({ params }: HomeProps) {
         .eq("platform", "steam")
         .order("average_rating", { ascending: false })
         .limit(8),
-      supabase
-        .from("games")
-        .select("*")
-        .eq("status", "approved")
-        .eq("platform", "steam")
-        .order("created_at", { ascending: false })
-        .limit(8),
+      orderByNewestApproved(
+        supabase
+          .from("games")
+          .select("*, profiles!games_developer_id_fkey(*)")
+          .eq("status", "approved")
+          .eq("platform", "steam"),
+      ).limit(8),
     ]);
 
-    spotlightGame = (spotlight as Game | null) ?? null;
     topRatedGames = (topRated ?? []) as Game[];
     latestGames = (latest ?? []) as Game[];
+    // The newest approved game is the main event; an admin spotlight only
+    // wins while it is newer than the latest approval.
+    spotlightGame = pickFeatured(latestGames[0] ?? null, (spotlight as Game | null) ?? null);
 
     // Demo fallback: only when the approved catalog is completely empty.
     // Never appended alongside real games.
@@ -77,11 +80,9 @@ export default async function HomePage({ params }: HomeProps) {
     spotlightGame = null;
   }
 
-  // Spotlight first, otherwise the top rated game features above the fold.
+  // The newest approved game features above the fold (top rated only for the demo catalog).
   const feature = spotlightGame ?? topRatedGames[0] ?? null;
-  const shelfGames = spotlightGame
-    ? topRatedGames
-    : topRatedGames.filter((game) => game.id !== feature?.id);
+  const shelfGames = topRatedGames.filter((game) => game.id !== feature?.id);
 
   const webSiteSchema = { "@context": "https://schema.org", "@type": "WebSite", name: "EGGameDB", url: `${SITE_URL}/${locale}`, potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/${locale}/games?search={search_term_string}`, "query-input": "required name=search_term_string" } };
   const organizationSchema = { "@context": "https://schema.org", "@type": "Organization", name: "EGGameDB", url: SITE_URL, logo: `${SITE_URL}/icon`, sameAs: ["https://github.com/Zeyad97/EGGamesDB"] };

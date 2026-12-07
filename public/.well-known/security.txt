@@ -1,0 +1,7 @@
+# Found a security problem on EGGameDB? Please report it privately through the
+# contact form, or as described in the policy below, before sharing it.
+Contact: https://www.eggamedb.com/en/contact
+Expires: 2027-12-07T00:00:00.000Z
+Preferred-Languages: en, ar
+Canonical: https://www.eggamedb.com/.well-known/security.txt
+Policy: https://github.com/Zeyad97/EGGamesDB/blob/main/SECURITY.md

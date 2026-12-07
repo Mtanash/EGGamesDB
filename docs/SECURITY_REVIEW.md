@@ -52,7 +52,8 @@ No review can promise that a site is 100% secure. This one checks every place wh
 
 | Risk | Why it remains | What would remove it |
 |---|---|---|
-| CSP allows `'unsafe-inline'` scripts | Next.js inlines its bootstrap scripts. React escaping and the sanitizer are the main XSS defence. | A nonce-based CSP set in `proxy.ts`. This makes every page dynamic, so test it before shipping. |
+| CSP allows `'unsafe-inline'` styles | Animations set inline styles. Inline styles cannot run code; scripts now need a per-request nonce (`src/lib/security/csp.ts`, set in `proxy.ts`). | Nothing urgent. |
+| IPv6 and DNSSEC (internet.nl) | DNS and hosting settings, not code. | Turn on DNSSEC at the domain registrar; IPv6 depends on Vercel. |
 | Rate limits fall back to per-server memory | Without `UPSTASH_REDIS_REST_URL`/`TOKEN` in Vercel, each server instance counts separately. | Confirm both are set in Vercel Production. |
 | Studio owners can edit an approved page's about text and links without re-review | Only a name change sends the page back to review (migration 016 design). | Send changes to links and about text back to the queue too, or log them for admins. |
 | Admin accounts are protected by a password only | MFA is a Supabase dashboard setting, not code. | Turn on MFA (TOTP) for every admin and super admin account, and enable leaked-password protection under Authentication → Policies. |

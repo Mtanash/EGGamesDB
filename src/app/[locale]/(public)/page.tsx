@@ -5,6 +5,7 @@ import { DEMO_GAMES } from "@/lib/demo-games";
 import { LandingExperience, type LandingGame } from "@/components/home/LandingExperience";
 import type { Game } from "@/types";
 import { buildAlternates } from "@/lib/site";
+import { orderByNewestApproved } from "@/lib/featured";
 
 export const dynamic = "force-dynamic";
 
@@ -53,13 +54,11 @@ export default async function LandingPage({ params }: LandingPageProps) {
   let usingDemo = false;
 
   try {
-    const { data, error } = await createPublicClient()
-      .from("games")
-      .select("*")
-      .eq("status", "approved")
-        .eq("platform", "steam")
-      .order("created_at", { ascending: false })
-      .limit(4);
+    const { data, error } = await orderByNewestApproved(
+      createPublicClient()
+        .from("games")
+        .select("id, title, title_ar, developer_name, release_date, header_image, capsule_image, screenshots").eq("status", "approved").eq("platform", "steam"),
+    ).limit(200);
 
     if (error) throw error;
     games = (data ?? []) as Game[];
@@ -69,11 +68,15 @@ export default async function LandingPage({ params }: LandingPageProps) {
   }
 
   if (usingDemo) {
-    games = [...DEMO_GAMES].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 4);
+    games = [...DEMO_GAMES].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   }
 
   const latest = games[0] ? serializeGame(games[0], locale) : null;
-  const previews = games.slice(1, 4).map((game) => serializeGame(game, locale));
+  // Every game rides the reel; each card needs only its first image.
+  const previews = games.map((game) => {
+    const card = serializeGame(game, locale);
+    return { ...card, media: card.media.slice(0, 1) };
+  });
 
   return <LandingExperience locale={locale} latest={latest} previews={previews} usingDemo={usingDemo} />;
 }

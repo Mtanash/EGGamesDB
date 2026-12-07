@@ -257,7 +257,8 @@ export function LandingExperience({ locale, latest, previews, usingDemo }: Landi
               transition={
                 reducedMotion || !reelInView
                   ? { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
-                  : { duration: 30, repeat: Infinity, ease: "linear", repeatType: "loop" }
+                  : // About 6 seconds per game, so the speed stays the same however many games there are.
+                    { duration: Math.max(30, previews.length * 6), repeat: Infinity, ease: "linear", repeatType: "loop" }
               }
             >
               {reelCopies.map((game, index) => {
